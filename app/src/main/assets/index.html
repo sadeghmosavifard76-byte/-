@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1B0F0A" />
+  <title>تاس تخفیف | پیش‌نمایش چرمی سه‌بعدی</title>
+  <style>
+    @font-face {
+      font-family: 'Vazirmatn';
+      src: url('./fonts/vazirmatn.ttf') format('truetype');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg-espresso: #1A0E09;
+      --bg-saddle: #2E180F;
+      --leather-mid: #4A2717;
+      --leather-warm: #63341D;
+      --leather-pit: #211009;
+      --gold-bright: #F2D391;
+      --gold-mid: #C99A4E;
+      --gold-deep: #865C21;
+      --stitch-color: rgba(224, 182, 118, 0.68);
+      --cream-text: #F7ECDA;
+      --muted-tan: #BFA588;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      min-height: 100dvh;
+      font-family: 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+      background-color: var(--bg-espresso);
+      color: var(--cream-text);
+      overflow-x: hidden;
+    }
+
+    /* Full-grain leather backdrop */
+    body {
+      background:
+        radial-gradient(ellipse 95% 65% at 50% 18%, rgba(114, 62, 33, 0.42), transparent 68%),
+        radial-gradient(ellipse 100% 80% at 50% 100%, rgba(12, 5, 2, 0.88), transparent 65%),
+        linear-gradient(165deg, #2A160D 0%, #1C0F09 48%, #130905 100%);
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: var(--leather-grain-url, none);
+      background-size: 160px 160px;
+      opacity: 0.34;
+      mix-blend-mode: overlay;
+    }
+
+    /* Subtle stitched perimeter frame on larger viewports */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      padding: calc(16px + var(--safe-top)) 18px calc(22px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Header Plaque */
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 30% 25%, #734024 0%, #3E1F11 65%, #251108 100%);
+      border: 1.5px solid rgba(226, 184, 114, 0.45);
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.55),
+        inset 0 1px 1px rgba(255, 224, 168, 0.25),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.55);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-emblem svg {
+      width: 24px;
+      height: 24px;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      background: linear-gradient(180deg, #FCE7B5 0%, #D9A758 62%, #A6752D 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75));
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 0.76rem;
+      color: var(--muted-tan);
+      font-weight: 400;
+      opacity: 0.9;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      border: 1px solid rgba(217, 173, 106, 0.34);
+      background: linear-gradient(160deg, #3D2114 0%, #24120A 100%);
+      color: var(--gold-bright);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.45),
+        inset 0 1px 1px rgba(255, 226, 173, 0.16);
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-btn.muted {
+      color: #8D745E;
+      border-color: rgba(160, 128, 96, 0.22);
+    }
+
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Leather Valet Tray Container */
+    .tray-outer {
+      position: relative;
+      border-radius: 28px;
+      padding: 13px;
+      background:
+        radial-gradient(circle at 22% 12%, rgba(160, 92, 48, 0.32), transparent 55%),
+        linear-gradient(145deg, #65371F 0%, #462313 42%, #2D150B 100%);
+      box-shadow:
+        0 20px 38px rgba(0, 0, 0, 0.72),
+        0 4px 10px rgba(0, 0, 0, 0.55),
+        inset 0 1.5px 1px rgba(255, 224, 176, 0.28),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(208, 156, 92, 0.28);
+      overflow: hidden;
+    }
+
+    /* Leather grain on tray rim */
+    .tray-outer::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background-image: var(--leather-grain-url, none);
+      background-size: 130px 130px;
+      opacity: 0.42;
+      mix-blend-mode: overlay;
+      pointer-events: none;
+    }
+
+    /* Waxed saddle stitching around the valet tray */
+    .tray-stitch {
+      position: absolute;
+      inset: 6px;
+      border-radius: 22px;
+      border: 1.8px dashed var(--stitch-color);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* 4 Antiqued Brass Corner Rivets */
+    .rivet {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      z-index: 4;
+      background:
+        radial-gradient(circle at 32% 30%, #FFF0C4 0%, #D9A54F 38%, #7E531A 78%, #3B2309 100%);
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.78),
+        inset 0 0 0 1px rgba(255, 236, 185, 0.32);
+      pointer-events: none;
+    }
+    .rivet::after {
+      content: '';
+      position: absolute;
+      inset: 3.5px;
+      border-radius: 50%;
+      border: 1px solid rgba(58, 34, 8, 0.45);
+    }
+    .rivet.tl { top: 10px; left: 10px; }
+    .rivet.tr { top: 10px; right: 10px; }
+    .rivet.bl { bottom: 10px; left: 10px; }
+    .rivet.br { bottom: 10px; right: 10px; }
+
+    /* Inner recessed suede/leather rolling pit */
+    .tray-pit {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      aspect-ratio: 1 / 0.94;
+      max-height: 390px;
+      border-radius: 19px;
+      background:
+        radial-gradient(ellipse 80% 72% at 50% 44%, #3D1F12 0%, #29130A 56%, #170A05 100%);
+      box-shadow:
+        inset 0 14px 28px rgba(0, 0, 0, 0.85),
+        inset 0 -8px 18px rgba(0, 0, 0, 0.7),
+        inset 0 0 0 1.5px rgba(0, 0, 0, 0.65),
+        0 1px 0 rgba(255, 214, 156, 0.16);
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .tray-pit:active {
+      cursor: grabbing;
+    }
+
+    .tray-pit::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: var(--leather-grain-url, none);
+      background-size: 110px 110px;
+      opacity: 0.36;
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+    }
+
+    /* Debossed blind-stamped crest on the leather pit floor */
+    .pit-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0.22;
+      z-index: 0;
+    }
+
+    .pit-crest-ring {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0, 0, 0, 0.8);
+      box-shadow: 0 1px 0 rgba(236, 190, 128, 0.22), inset 0 1px 0 rgba(236, 190, 128, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .pit-crest-ring span {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #0D0502;
+      text-shadow: 0 1px 0 rgba(232, 184, 118, 0.26);
+    }
+
+    #diceCanvas {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tray-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(20, 10, 5, 0.72);
+      border: 1px solid rgba(217, 173, 106, 0.24);
+      color: #D8BE9B;
+      font-size: 0.72rem;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      backdrop-filter: blur(4px);
+    }
+
+    .tray-hint.hidden {
+      opacity: 0;
+      transform: translate(-50%, 6px);
+    }
+
+    /* 1-6 Discount Scale Strip */
+    .scale-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+    }
+
+    .scale-pill {
+      position: relative;
+      padding: 8px 4px;
+      border-radius: 14px;
+      background: linear-gradient(170deg, #351C11 0%, #201009 100%);
+      border: 1px solid rgba(196, 148, 86, 0.2);
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 224, 172, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  background 0.28s ease,
+                  box-shadow 0.28s ease;
+    }
+
+    .scale-pill .die-num {
+      font-size: 0.7rem;
+      color: #9E8267;
+      font-weight: 600;
+      line-height: 1.1;
+    }
+
+    .scale-pill .disc-val {
+      font-size: 0.92rem;
+      color: #E7D2B3;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .scale-pill.active {
+      transform: translateY(-3px) scale(1.04);
+      background: linear-gradient(160deg, #744421 0%, #492612 65%, #30170A 100%);
+      border-color: var(--gold-bright);
+      box-shadow:
+        0 8px 18px rgba(215, 160, 74, 0.28),
+        0 4px 10px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 240, 200, 0.45);
+    }
+
+    .scale-pill.active .die-num {
+      color: #F4DA9D;
+    }
+
+    .scale-pill.active .disc-val {
+      color: #FFF3D1;
+      text-shadow: 0 1px 6px rgba(242, 205, 120, 0.55);
+    }
+
+    /* Primary Embossed Leather & Brass Roll CTA */
+    .roll-btn {
+      position: relative;
+      width: 100%;
+      min-height: 58px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(245, 207, 134, 0.72);
+      background:
+        linear-gradient(180deg, #E7BD6F 0%, #C48E3D 48%, #966421 100%);
+      color: #241106;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow:
+        0 10px 22px rgba(0, 0, 0, 0.58),
+        0 2px 0 #5E3A0E,
+        inset 0 1.5px 1px rgba(255, 246, 214, 0.65),
+        inset 0 -3px 6px rgba(92, 54, 10, 0.45);
+      transition: transform 0.14s ease, filter 0.2s ease, box-shadow 0.14s ease;
+      overflow: hidden;
+    }
+
+    .roll-btn::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 14px;
+      border: 1px dashed rgba(52, 26, 7, 0.28);
+      pointer-events: none;
+    }
+
+    .roll-btn:active:not(:disabled) {
+      transform: translateY(2px) scale(0.985);
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.6),
+        inset 0 2px 6px rgba(62, 34, 6, 0.45);
+    }
+
+    .roll-btn:disabled {
+      filter: saturate(0.55) brightness(0.8);
+      cursor: default;
+    }
+
+    .roll-btn svg {
+      width: 22px;
+      height: 22px;
+      transition: transform 0.4s ease;
+    }
+
+    .roll-btn.rolling svg {
+      animation: spinIcon 0.65s linear infinite;
+    }
+
+    @keyframes spinIcon {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Embossed Leather Discount Ticket Card */
+    .result-card {
+      position: relative;
+      border-radius: 22px;
+      padding: 16px 18px;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(226, 178, 98, 0.16), transparent 52%),
+        linear-gradient(155deg, #3D2113 0%, #26130A 60%, #1C0D07 100%);
+      border: 1px solid rgba(218, 171, 100, 0.34);
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(255, 224, 172, 0.18);
+      overflow: hidden;
+      transition: border-color 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .result-card::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 16px;
+      border: 1px dashed rgba(218, 174, 112, 0.25);
+      pointer-events: none;
+    }
+
+    .result-card.celebrate {
+      border-color: rgba(244, 206, 132, 0.72);
+      animation: cardPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes cardPop {
+      0% { transform: scale(0.96); }
+      55% { transform: scale(1.018); }
+      100% { transform: scale(1); }
+    }
+
+    .result-idle {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 4px 2px;
+    }
+
+    .idle-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(18, 9, 4, 0.65);
+      border: 1px solid rgba(218, 174, 112, 0.26);
+      display: grid;
+      place-items: center;
+      color: var(--gold-mid);
+      flex-shrink: 0;
+    }
+
+    .idle-text h3 {
+      margin: 0 0 3px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--cream-text);
+    }
+
+    .idle-text p {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted-tan);
+      line-height: 1.5;
+    }
+
+    .result-won {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .result-won.visible {
+      display: flex;
+    }
+
+    .result-idle.hidden {
+      display: none;
+    }
+
+    .won-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .won-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .won-label {
+      font-size: 0.76rem;
+      color: var(--muted-tan);
+      font-weight: 500;
+    }
+
+    .won-amount {
+      font-size: 1.7rem;
+      font-weight: 900;
+      line-height: 1.15;
+      background: linear-gradient(180deg, #FFF2CC 0%, #E7B965 58%, #B6802C 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+    }
+
+    .rolled-pip-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 66px;
+      padding: 8px 10px;
+      border-radius: 15px;
+      background: linear-gradient(160deg, #2B150B 0%, #160904 100%);
+      border: 1px solid rgba(235, 192, 118, 0.42);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .rolled-pip-chip .chip-cap {
+      font-size: 0.65rem;
+      color: #B99B7A;
+    }
+
+    .rolled-pip-chip .chip-num {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--gold-bright);
+      line-height: 1.2;
+    }
+
+    .voucher-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(14, 7, 3, 0.62);
+      border: 1px solid rgba(217, 173, 106, 0.24);
+    }
+
+    .voucher-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .voucher-meta span {
+      font-size: 0.68rem;
+      color: #A98E72;
+    }
+
+    .voucher-code {
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--gold-bright);
+      direction: ltr;
+      text-align: right;
+    }
+
+    .copy-btn {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(226, 182, 108, 0.44);
+      background: linear-gradient(160deg, #522C18 0%, #33190D 100%);
+      color: var(--gold-bright);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.14s ease, background 0.2s ease;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Recent preview rolls strip */
+    .history-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: rgba(24, 12, 6, 0.56);
+      border: 1px solid rgba(196, 148, 86, 0.16);
+      font-size: 0.74rem;
+      color: var(--muted-tan);
+    }
+
+    .history-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .history-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(74, 39, 22, 0.65);
+      border: 1px solid rgba(217, 173, 106, 0.26);
+      color: #F0D49E;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    /* Settings Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(7, 3, 1, 0.68);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 460px;
+      border-radius: 26px 26px 0 0;
+      padding: 18px 20px calc(24px + var(--safe-bottom));
+      background: linear-gradient(180deg, #3B2013 0%, #221109 100%);
+      border-top: 1.5px solid rgba(224, 178, 106, 0.44);
+      box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.78);
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sheet-backdrop.open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .sheet-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sheet-label {
+      font-size: 0.78rem;
+      color: var(--muted-tan);
+      font-weight: 600;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .opt-btn {
+      min-height: 48px;
+      padding: 8px 6px;
+      border-radius: 13px;
+      border: 1px solid rgba(208, 162, 98, 0.24);
+      background: rgba(20, 10, 5, 0.58);
+      color: #DFC5A5;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .opt-btn small {
+      font-size: 0.66rem;
+      font-weight: 500;
+      opacity: 0.78;
+    }
+
+    .opt-btn.selected {
+      background: linear-gradient(160deg, #6C3E20 0%, #412110 100%);
+      border-color: var(--gold-bright);
+      color: #FFF2D0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(26px + var(--safe-bottom));
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 60;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: linear-gradient(160deg, #4E2B17 0%, #2C150A 100%);
+      border: 1px solid rgba(235, 192, 118, 0.55);
+      color: #FFF1CC;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Header -->
+    <header class="header-bar">
+      <div class="brand-group">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="3.5" y="3.5" width="17" height="17" rx="4.2" fill="#F2D391" fill-opacity="0.14" stroke="#EBC274" stroke-width="1.6"/>
+            <circle cx="8.5" cy="8.5" r="1.45" fill="#F2D391"/>
+            <circle cx="15.5" cy="8.5" r="1.45" fill="#F2D391"/>
+            <circle cx="12" cy="12" r="1.6" fill="#F2D391"/>
+            <circle cx="8.5" cy="15.5" r="1.45" fill="#F2D391"/>
+            <circle cx="15.5" cy="15.5" r="1.45" fill="#F2D391"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <h1 class="brand-title">تاس تخفیف</h1>
+          <p class="brand-sub">هر عددی بیارید، همون‌قدر تخفیف می‌گیرید</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="soundBtn" class="icon-btn" type="button" aria-label="تغییر وضعیت صدا" title="صدا">
+          <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="soundIconOff" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+
+        <button id="settingsBtn" class="icon-btn" type="button" aria-label="تنظیمات پیش‌نمایش" title="تنظیمات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"/>
+            <line x1="4" y1="10" x2="4" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12" y2="3"/>
+            <line x1="20" y1="21" x2="20" y2="16"/>
+            <line x1="20" y1="12" x2="20" y2="3"/>
+            <line x1="1" y1="14" x2="7" y2="14"/>
+            <line x1="9" y1="8" x2="15" y2="8"/>
+            <line x1="17" y1="16" x2="23" y2="16"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Stitched Leather Valet Tray + 3D Canvas -->
+    <section class="tray-outer" aria-label="سینی چرمی پرتاب تاس سه‌بعدی">
+      <div class="tray-stitch" aria-hidden="true"></div>
+      <span class="rivet tl" aria-hidden="true"></span>
+      <span class="rivet tr" aria-hidden="true"></span>
+      <span class="rivet bl" aria-hidden="true"></span>
+      <span class="rivet br" aria-hidden="true"></span>
+
+      <div id="trayPit" class="tray-pit">
+        <div class="pit-watermark" aria-hidden="true">
+          <div class="pit-crest-ring">
+            <span>چرم دست‌دوز</span>
+            <span>تاس شانس</span>
+          </div>
+        </div>
+        <canvas id="diceCanvas"></canvas>
+        <div id="trayHint" class="tray-hint">تاس را با انگشت پرتاب کنید یا دکمه زیر را بزنید</div>
+      </div>
+    </section>
+
+    <!-- 1 to 6 Discount Scale -->
+    <section id="scaleStrip" class="scale-strip" aria-label="جدول درصد تخفیف هر عدد تاس"></section>
+
+    <!-- Primary Roll Button -->
+    <button id="rollBtn" class="roll-btn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="4"/>
+        <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/>
+        <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/>
+        <circle cx="12" cy="12" r="1.2" fill="currentColor"/>
+        <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/>
+        <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/>
+      </svg>
+      <span id="rollBtnLabel">انداختن تاس</span>
+    </button>
+
+    <!-- Embossed Leather Discount Result Card -->
+    <section id="resultCard" class="result-card" aria-live="polite">
+      <div id="resultIdle" class="result-idle">
+        <div class="idle-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7"/>
+            <path d="M2 7h20v5H2z"/>
+            <path d="M12 21V7"/>
+            <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+            <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+          </svg>
+        </div>
+        <div class="idle-text">
+          <h3>آماده برای دریافت تخفیف؟</h3>
+          <p>تاس سه‌بعدی را روی سینی چرمی بیندازید تا درصد تخفیف شما مشخص شود.</p>
+        </div>
+      </div>
+
+      <div id="resultWon" class="result-won">
+        <div class="won-top">
+          <div class="won-summary">
+            <span class="won-label">تبریک! تخفیف اختصاصی شما</span>
+            <div id="wonAmount" class="won-amount">۶٪ تخفیف</div>
+          </div>
+          <div class="rolled-pip-chip">
+            <span class="chip-cap">عدد تاس</span>
+            <span id="rolledNum" class="chip-num">۶</span>
+          </div>
+        </div>
+
+        <div class="voucher-row">
+          <div class="voucher-meta">
+            <span>کد پیش‌نمایش تخفیف</span>
+            <div id="voucherCode" class="voucher-code">CHRM-6000</div>
+          </div>
+          <button id="copyBtn" class="copy-btn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            کپی کد
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Preview Roll History -->
+    <footer class="history-bar">
+      <span>پرتاب‌های اخیر:</span>
+      <div id="historyDots" class="history-dots">
+        <span style="opacity:0.65">هنوز تاسی نریخته‌اید</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Settings Bottom Sheet -->
+  <div id="settingsSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="تنظیمات پیش‌نمایش">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <h2>تنظیمات پیش‌نمایش</h2>
+        <button id="closeSheetBtn" class="icon-btn" type="button" aria-label="بستن">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sheet-section">
+        <span class="sheet-label">ضریب تخفیف هر عدد تاس</span>
+        <div class="option-grid" id="multiplierGrid">
+          <button type="button" class="opt-btn selected" data-mult="1">
+            <span>عین عدد (×۱)</span>
+            <small>۱٪ تا ۶٪</small>
+          </button>
+          <button type="button" class="opt-btn" data-mult="5">
+            <span>۵ برابر (×۵)</span>
+            <small>۵٪ تا ۳۰٪</small>
+          </button>
+          <button type="button" class="opt-btn" data-mult="10">
+            <span>۱۰ برابر (×۱۰)</span>
+            <small>۱۰٪ تا ۶۰٪</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="sheet-section">
+        <span class="sheet-label">جنس تاس سه‌بعدی</span>
+        <div class="option-grid" id="materialGrid">
+          <button type="button" class="opt-btn selected" data-mat="ivory">
+            <span>عاج کلاسیک</span>
+            <small>کرم و برنج</small>
+          </button>
+          <button type="button" class="opt-btn" data-mat="ebony">
+            <span>آبنوس طلایی</span>
+            <small>تیره و طلا</small>
+          </button>
+          <button type="button" class="opt-btn" data-mat="cognac">
+            <span>چرم عسلی</span>
+            <small>عسلی و کرم</small>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================
+      // 1. Utilities: Persian Digits & Procedural Leather Grain
+      // =========================================================
+      const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      function toFa(num) {
+        return String(num).replace(/\d/g, d => PERSIAN_DIGITS[Number(d)]);
+      }
+
+      function generateLeatherGrainTexture() {
+        const size = 160;
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        const img = ctx.createImageData(size, size);
+        const data = img.data;
+
+        // Deterministic pebble-grain cells for seamless tiling
+        const cells = [];
+        let seed = 4219;
+        const rand = () => {
+          seed = (seed * 16807) % 2147483647;
+          return (seed - 1) / 2147483646;
+        };
+        const count = 92;
+        for (let i = 0; i < count; i++) {
+          cells.push({ x: rand() * size, y: rand() * size });
+        }
+
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            let d1 = 1e9;
+            let d2 = 1e9;
+            for (let i = 0; i < count; i++) {
+              let dx = Math.abs(x - cells[i].x);
+              let dy = Math.abs(y - cells[i].y);
+              if (dx > size * 0.5) dx = size - dx;
+              if (dy > size * 0.5) dy = size - dy;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < d1) {
+                d2 = d1;
+                d1 = dist;
+              } else if (dist < d2) {
+                d2 = dist;
+              }
+            }
+            const ridge = Math.min(1, (d2 - d1) / 7.5);
+            const micro = (Math.sin(x * 0.85 + y * 0.4) * 0.5 + 0.5) * 14;
+            const lum = Math.max(0, Math.min(255, Math.round(78 + ridge * 116 + micro)));
+            const idx = (y * size + x) * 4;
+            data[idx] = lum;
+            data[idx + 1] = Math.round(lum * 0.86);
+            data[idx + 2] = Math.round(lum * 0.72);
+            data[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        document.documentElement.style.setProperty(
+          '--leather-grain-url',
+          `url(${c.toDataURL('image/png')})`
+        );
+      }
+
+      // =========================================================
+      // 2. Synthesized Web Audio (Leather Thuds + Brass Chime)
+      // =========================================================
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playLeatherImpact(intensity, isWall = false) {
+        const clamped = Math.max(0.08, Math.min(1, intensity));
+        try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.onDiceBounce === 'function') {
+            window.AndroidBridge.onDiceBounce(clamped);
+          }
+        } catch (_) {}
+
+        const ctx = ensureAudio();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+
+        // Warm muffled body thump on stitched leather
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        const baseFreq = isWall ? 165 : 132 + Math.random() * 48;
+        osc.frequency.setValueAtTime(baseFreq * (1 + clamped * 0.45), now);
+        osc.frequency.exponentialRampToValueAtTime(48, now + 0.085);
+
+        gain.gain.setValueAtTime(clamped * 0.34, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+
+        // Crisp ivory tap transient
+        const bufferSize = Math.floor(ctx.sampleRate * 0.045);
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.24));
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(isWall ? 950 : 1450 + Math.random() * 450, now);
+        filter.Q.setValueAtTime(2.2, now);
+
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(clamped * 0.26, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
+
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(ctx.destination);
+        noise.start(now);
+      }
+
+      function playRevealChime(value) {
+        try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.onDiceLand === 'function') {
+            window.AndroidBridge.onDiceLand(value);
+          }
+        } catch (_) {}
+
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = value >= 5 ? [523.25, 659.25, 783.99] : [440, 554.37];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          const t = now + idx * 0.065;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.085, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.42);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.44);
+        });
+      }
+
+      // =========================================================
+      // 3. Vector & Quaternion Math
+      // =========================================================
+      const v3 = (x, y, z) => ({ x, y, z });
+      const add = (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
+      const sub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+      const scale = (a, s) => ({ x: a.x * s, y: a.y * s, z: a.z * s });
+      const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+      const cross = (a, b) => ({
+        x: a.y * b.z - a.z * b.y,
+        y: a.z * b.x - a.x * b.z,
+        z: a.x * b.y - a.y * b.x
+      });
+      const len = a => Math.hypot(a.x, a.y, a.z);
+      const norm = a => {
+        const l = len(a) || 1;
+        return { x: a.x / l, y: a.y / l, z: a.z / l };
+      };
+
+      function qNorm(q) {
+        const l = Math.hypot(q.w, q.x, q.y, q.z) || 1;
+        return { w: q.w / l, x: q.x / l, y: q.y / l, z: q.z / l };
+      }
+
+      function qMul(a, b) {
+        return {
+          w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z,
+          x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+          y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+          z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w
+        };
+      }
+
+      function qFromAxisAngle(axis, angle) {
+        const n = norm(axis);
+        const h = angle * 0.5;
+        const s = Math.sin(h);
+        return { w: Math.cos(h), x: n.x * s, y: n.y * s, z: n.z * s };
+      }
+
+      function qRotateVec(q, v) {
+        const qv = { x: q.x, y: q.y, z: q.z };
+        const t = scale(cross(qv, v), 2);
+        return add(add(v, scale(t, q.w)), cross(qv, t));
+      }
+
+      // =========================================================
+      // 4. Watertight 26-Facet Chamfered 3D Die Mesh
+      // =========================================================
+      const DIE_HALF = 1.0;
+      const CHAMFER_C = 0.76; // Main square extends [-0.76, +0.76], bevel = 0.24
+
+      const PIP_LAYOUTS = {
+        1: [[0, 0]],
+        2: [[-0.41, -0.41], [0.41, 0.41]],
+        3: [[-0.42, -0.42], [0, 0], [0.42, 0.42]],
+        4: [[-0.41, -0.41], [0.41, -0.41], [-0.41, 0.41], [0.41, 0.41]],
+        5: [[-0.42, -0.42], [0.42, -0.42], [0, 0], [-0.42, 0.42], [0.42, 0.42]],
+        6: [
+          [-0.41, -0.44], [0.41, -0.44],
+          [-0.41, 0], [0.41, 0],
+          [-0.41, 0.44], [0.41, 0.44]
+        ]
+      };
+
+      const MAIN_FACES_DEF = [
+        { value: 1, n: v3(0, 1, 0),  u: v3(1, 0, 0),  v: v3(0, 0, 1)  },
+        { value: 6, n: v3(0, -1, 0), u: v3(1, 0, 0),  v: v3(0, 0, -1) },
+        { value: 2, n: v3(0, 0, 1),  u: v3(1, 0, 0),  v: v3(0, -1, 0) },
+        { value: 5, n: v3(0, 0, -1), u: v3(-1, 0, 0), v: v3(0, -1, 0) },
+        { value: 3, n: v3(1, 0, 0),  u: v3(0, 0, -1), v: v3(0, -1, 0) },
+        { value: 4, n: v3(-1, 0, 0), u: v3(0, 0, 1),  v: v3(0, -1, 0) }
+      ];
+
+      function buildDieMesh() {
+        const facets = [];
+        const c = CHAMFER_C;
+        const s = DIE_HALF;
+
+        function ensureOutward(verts, expectedNormal) {
+          const e1 = sub(verts[1], verts[0]);
+          const e2 = sub(verts[2], verts[0]);
+          const cr = cross(e1, e2);
+          if (dot(cr, expectedNormal) < 0) {
+            return verts.slice().reverse();
+          }
+          return verts;
+        }
+
+        // 6 Main Square Faces
+        for (const f of MAIN_FACES_DEF) {
+          const center = scale(f.n, s);
+          const raw = [
+            add(center, add(scale(f.u, -c), scale(f.v, -c))),
+            add(center, add(scale(f.u, c),  scale(f.v, -c))),
+            add(center, add(scale(f.u, c),  scale(f.v, c))),
+            add(center, add(scale(f.u, -c), scale(f.v, c)))
+          ];
+          facets.push({
+            kind: 'main',
+            value: f.value,
+            n: f.n,
+            u: f.u,
+            v: f.v,
+            center,
+            verts: ensureOutward(raw, f.n)
+          });
+        }
+
+        // 12 Bevel Edge Rectangles
+        for (const sy of [-1, 1]) {
+          for (const sz of [-1, 1]) {
+            const n = norm(v3(0, sy, sz));
+            const raw = [
+              v3(-c, sy * s, sz * c),
+              v3(c, sy * s, sz * c),
+              v3(c, sy * c, sz * s),
+              v3(-c, sy * c, sz * s)
+            ];
+            facets.push({ kind: 'bevel', n, verts: ensureOutward(raw, n) });
+          }
+        }
+        for (const sx of [-1, 1]) {
+          for (const sz of [-1, 1]) {
+            const n = norm(v3(sx, 0, sz));
+            const raw = [
+              v3(sx * s, -c, sz * c),
+              v3(sx * s, c, sz * c),
+              v3(sx * c, c, sz * s),
+              v3(sx * c, -c, sz * s)
+            ];
+            facets.push({ kind: 'bevel', n, verts: ensureOutward(raw, n) });
+          }
+        }
+        for (const sx of [-1, 1]) {
+          for (const sy of [-1, 1]) {
+            const n = norm(v3(sx, sy, 0));
+            const raw = [
+              v3(sx * s, sy * c, -c),
+              v3(sx * s, sy * c, c),
+              v3(sx * c, sy * s, c),
+              v3(sx * c, sy * s, -c)
+            ];
+            facets.push({ kind: 'bevel', n, verts: ensureOutward(raw, n) });
+          }
+        }
+
+        // 8 Corner Triangles
+        for (const sx of [-1, 1]) {
+          for (const sy of [-1, 1]) {
+            for (const sz of [-1, 1]) {
+              const n = norm(v3(sx, sy, sz));
+              const raw = [
+                v3(sx * s, sy * c, sz * c),
+                v3(sx * c, sy * s, sz * c),
+                v3(sx * c, sy * c, sz * s)
+              ];
+              facets.push({ kind: 'corner', n, verts: ensureOutward(raw, n) });
+            }
+          }
+        }
+
+        // Unique 24 chamfer vertices for exact collision & shadow hull
+        const colliderVerts = [];
+        for (const sx of [-1, 1]) {
+          for (const sy of [-1, 1]) {
+            for (const sz of [-1, 1]) {
+              colliderVerts.push(v3(sx * s, sy * c, sz * c));
+              colliderVerts.push(v3(sx * c, sy * s, sz * c));
+              colliderVerts.push(v3(sx * c, sy * c, sz * s));
+            }
+          }
+        }
+
+        return { facets, colliderVerts };
+      }
+
+      const DIE_MESH = buildDieMesh();
+
+      // =========================================================
+      // 5. Material Palettes (Classic Ivory / Ebony Gold / Cognac)
+      // =========================================================
+      const MATERIALS = {
+        ivory: {
+          base: [243, 232, 208],
+          bevel: [232, 217, 188],
+          specColor: [255, 250, 235],
+          specStrength: 0.36,
+          pipDark: '#1E0D06',
+          pipMid: '#4A2411',
+          pipRim: 'rgba(202, 152, 74, 0.72)',
+          aceAccent: '#7C2314',
+          aceRing: 'rgba(206, 154, 68, 0.88)'
+        },
+        ebony: {
+          base: [46, 33, 26],
+          bevel: [62, 44, 33],
+          specColor: [245, 208, 138],
+          specStrength: 0.42,
+          pipDark: '#9A691E',
+          pipMid: '#F3CF7F',
+          pipRim: 'rgba(255, 236, 178, 0.75)',
+          aceAccent: '#E7B657',
+          aceRing: 'rgba(255, 224, 152, 0.92)'
+        },
+        cognac: {
+          base: [152, 84, 42],
+          bevel: [130, 68, 32],
+          specColor: [255, 224, 176],
+          specStrength: 0.32,
+          pipDark: '#693B17',
+          pipMid: '#F5DFB0',
+          pipRim: 'rgba(255, 234, 192, 0.65)',
+          aceAccent: '#F8E2AF',
+          aceRing: 'rgba(248, 215, 148, 0.85)'
+        }
+      };
+
+      let currentMaterial = 'ivory';
+      let discountMultiplier = 1;
+
+      // =========================================================
+      // 6. Rigid-Body Physics State
+      // =========================================================
+      const TRAY_HALF_W = 3.15;
+      const TRAY_HALF_D = 2.85;
+      const GRAVITY = -36.5;
+
+      const body = {
+        pos: v3(0, DIE_HALF, 0.1),
+        vel: v3(0, 0, 0),
+        q: qNorm(qMul(qFromAxisAngle(v3(0, 1, 0), 0.42), qFromAxisAngle(v3(1, 0, 0), 0))),
+        omega: v3(0, 0, 0),
+        rolling: false,
+        settleTimer: 0,
+        lastImpactTime: 0,
+        idleBobPhase: 0
+      };
+
+      const impactPuffs = [];
+      let lastRolledValue = null;
+      const rollHistory = [];
+
+      function getTopFaceValue() {
+        let bestVal = 1;
+        let bestDot = -2;
+        for (const f of MAIN_FACES_DEF) {
+          const wn = qRotateVec(body.q, f.n);
+          if (wn.y > bestDot) {
+            bestDot = wn.y;
+            bestVal = f.value;
+          }
+        }
+        return bestVal;
+      }
+
+      function launchDice(customDirX = null, customDirZ = null, customSpeed = null) {
+        ensureAudio();
+        body.rolling = true;
+        body.settleTimer = 0;
+
+        // Start from a natural hand-release point inside the tray
+        if (customDirX !== null && customDirZ !== null) {
+          const sp = Math.max(4.5, Math.min(13.5, customSpeed || 8.5));
+          body.pos = v3(
+            Math.max(-TRAY_HALF_W + 1.1, Math.min(TRAY_HALF_W - 1.1, body.pos.x)),
+            2.45,
+            Math.max(-TRAY_HALF_D + 1.1, Math.min(TRAY_HALF_D - 1.1, body.pos.z))
+          );
+          body.vel = v3(
+            customDirX * sp + (Math.random() - 0.5) * 1.6,
+            6.2 + Math.random() * 2.4,
+            customDirZ * sp + (Math.random() - 0.5) * 1.6
+          );
+        } else {
+          // Natural side-throw from edge toward opposite corner
+          const side = Math.random() < 0.5 ? -1 : 1;
+          body.pos = v3(
+            side * (1.2 + Math.random() * 0.7),
+            3.1 + Math.random() * 0.5,
+            1.15 + (Math.random() - 0.5) * 0.7
+          );
+          body.vel = v3(
+            -side * (5.2 + Math.random() * 3.8),
+            4.2 + Math.random() * 2.2,
+            -(4.4 + Math.random() * 3.4)
+          );
+        }
+
+        // Completely random 3D starting orientation (uniformly fair!)
+        const u1 = Math.random();
+        const u2 = Math.random() * Math.PI * 2;
+        const u3 = Math.random() * Math.PI * 2;
+        body.q = qNorm({
+          w: Math.sqrt(1 - u1) * Math.sin(u2),
+          x: Math.sqrt(1 - u1) * Math.cos(u2),
+          y: Math.sqrt(u1) * Math.sin(u3),
+          z: Math.sqrt(u1) * Math.cos(u3)
+        });
+
+        // Lively tumbling 3D angular velocity
+        const spinSign = () => (Math.random() < 0.5 ? -1 : 1);
+        body.omega = v3(
+          spinSign() * (10 + Math.random() * 11),
+          spinSign() * (7 + Math.random() * 10),
+          spinSign() * (10 + Math.random() * 11)
+        );
+
+        setRollingUI(true);
+      }
+
+      function spawnPuff(x, z, strength) {
+        const count = Math.min(6, Math.max(2, Math.round(strength * 5)));
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 0.6 + Math.random() * 1.8 * strength;
+          impactPuffs.push({
+            x: x + (Math.random() - 0.5) * 0.35,
+            y: 0.04,
+            z: z + (Math.random() - 0.5) * 0.35,
+            vx: Math.cos(ang) * spd,
+            vy: 0.5 + Math.random() * 1.1,
+            vz: Math.sin(ang) * spd,
+            life: 1.0,
+            size: 2 + Math.random() * 2.5
+          });
+        }
+      }
+
+      function stepPhysics(dt) {
+        if (!body.rolling) {
+          body.idleBobPhase += dt * 1.6;
+          return;
+        }
+
+        const invMass = 1.0;
+        const invInertia = 1.55; // Uniform cube rotational inertia responsiveness
+        const nowMs = performance.now();
+
+        // Gravity & integration
+        body.vel.y += GRAVITY * dt;
+        body.pos.x += body.vel.x * dt;
+        body.pos.y += body.vel.y * dt;
+        body.pos.z += body.vel.z * dt;
+
+        // Integrate quaternion from angular velocity
+        const wq = { w: 0, x: body.omega.x, y: body.omega.y, z: body.omega.z };
+        const dq = qMul(wq, body.q);
+        body.q = qNorm({
+          w: body.q.w + 0.5 * dq.w * dt,
+          x: body.q.x + 0.5 * dq.x * dt,
+          y: body.q.y + 0.5 * dq.y * dt,
+          z: body.q.z + 0.5 * dq.z * dt
+        });
+
+        // Transform all 24 chamfer vertices
+        let floorPenCount = 0;
+        let maxFloorPen = 0;
+        let floorContactSum = v3(0, 0, 0);
+
+        let wallLeftPen = 0, wallRightPen = 0, wallBackPen = 0, wallFrontPen = 0;
+        let wallContact = null;
+        let wallNormal = null;
+        let wallMaxPen = 0;
+
+        for (let i = 0; i < DIE_MESH.colliderVerts.length; i++) {
+          const rv = qRotateVec(body.q, DIE_MESH.colliderVerts[i]);
+          const wx = body.pos.x + rv.x;
+          const wy = body.pos.y + rv.y;
+          const wz = body.pos.z + rv.z;
+
+          if (wy < 0) {
+            const pen = -wy;
+            if (pen > maxFloorPen) maxFloorPen = pen;
+            floorContactSum.x += rv.x;
+            floorContactSum.y += rv.y;
+            floorContactSum.z += rv.z;
+            floorPenCount++;
+          }
+
+          if (wx < -TRAY_HALF_W) {
+            const p = -TRAY_HALF_W - wx;
+            if (p > wallMaxPen) { wallMaxPen = p; wallNormal = v3(1, 0, 0); wallContact = rv; }
+            wallLeftPen = Math.max(wallLeftPen, p);
+          } else if (wx > TRAY_HALF_W) {
+            const p = wx - TRAY_HALF_W;
+            if (p > wallMaxPen) { wallMaxPen = p; wallNormal = v3(-1, 0, 0); wallContact = rv; }
+            wallRightPen = Math.max(wallRightPen, p);
+          }
+
+          if (wz < -TRAY_HALF_D) {
+            const p = -TRAY_HALF_D - wz;
+            if (p > wallMaxPen) { wallMaxPen = p; wallNormal = v3(0, 0, 1); wallContact = rv; }
+            wallBackPen = Math.max(wallBackPen, p);
+          } else if (wz > TRAY_HALF_D) {
+            const p = wz - TRAY_HALF_D;
+            if (p > wallMaxPen) { wallMaxPen = p; wallNormal = v3(0, 0, -1); wallContact = rv; }
+            wallFrontPen = Math.max(wallFrontPen, p);
+          }
+        }
+
+        // Resolve Floor Collision with real corner torque + leather friction
+        let onFloor = false;
+        if (floorPenCount > 0) {
+          onFloor = true;
+          body.pos.y += maxFloorPen;
+          const r = scale(floorContactSum, 1 / floorPenCount);
+          const n = v3(0, 1, 0);
+          const vc = add(body.vel, cross(body.omega, r));
+          const vn = vc.y;
+
+          if (vn < 0) {
+            const rCn = cross(r, n);
+            const denom = invMass + dot(rCn, rCn) * invInertia;
+            const restitution = Math.abs(vn) < 2.0 ? 0.0 : 0.43;
+            const jn = -(1 + restitution) * vn / denom;
+
+            body.vel.y += jn * invMass;
+            const torqueImp = scale(rCn, jn * invInertia);
+            body.omega = add(body.omega, torqueImp);
+
+            // Tangential leather suede friction
+            const vt = v3(vc.x, 0, vc.z);
+            const vtLen = len(vt);
+            if (vtLen > 0.001) {
+              const tDir = scale(vt, 1 / vtLen);
+              const rCt = cross(r, tDir);
+              const denomT = invMass + dot(rCt, rCt) * invInertia;
+              const jt = Math.max(-jn * 0.56, Math.min(jn * 0.56, -vtLen / denomT));
+              body.vel = add(body.vel, scale(tDir, jt * invMass));
+              body.omega = add(body.omega, scale(rCt, jt * invInertia));
+            }
+
+            if (Math.abs(vn) > 1.55 && nowMs - body.lastImpactTime > 48) {
+              body.lastImpactTime = nowMs;
+              const strength = Math.min(1, Math.abs(vn) / 14);
+              playLeatherImpact(strength, false);
+              spawnPuff(body.pos.x + r.x, body.pos.z + r.z, strength);
+            }
+          }
+        }
+
+        // Resolve Padded Leather Tray Wall Collisions
+        if (wallLeftPen > 0) body.pos.x += wallLeftPen;
+        if (wallRightPen > 0) body.pos.x -= wallRightPen;
+        if (wallBackPen > 0) body.pos.z += wallBackPen;
+        if (wallFrontPen > 0) body.pos.z -= wallFrontPen;
+
+        if (wallContact && wallNormal) {
+          const vc = add(body.vel, cross(body.omega, wallContact));
+          const vn = dot(vc, wallNormal);
+          if (vn < 0) {
+            const rCn = cross(wallContact, wallNormal);
+            const denom = invMass + dot(rCn, rCn) * invInertia;
+            const eWall = 0.54;
+            const jn = -(1 + eWall) * vn / denom;
+            body.vel = add(body.vel, scale(wallNormal, jn * invMass));
+            body.omega = add(body.omega, scale(rCn, jn * invInertia));
+
+            if (Math.abs(vn) > 1.4 && nowMs - body.lastImpactTime > 48) {
+              body.lastImpactTime = nowMs;
+              playLeatherImpact(Math.min(1, Math.abs(vn) / 12), true);
+            }
+          }
+        }
+
+        // Damping (higher when sliding/rolling on suede)
+        const linDamp = onFloor ? 0.992 : 0.9992;
+        const angDamp = onFloor ? 0.991 : 0.9985;
+        body.vel = scale(body.vel, linDamp);
+        body.omega = scale(body.omega, angDamp);
+
+        // Natural toppling / flat-face settling when low energy on the floor
+        const speed = len(body.vel);
+        const angSpeed = len(body.omega);
+
+        if (onFloor && speed < 1.35 && angSpeed < 3.2) {
+          let bestN = MAIN_FACES_DEF[0].n;
+          let bestDot = -2;
+          for (const f of MAIN_FACES_DEF) {
+            const wn = qRotateVec(body.q, f.n);
+            if (wn.y > bestDot) {
+              bestDot = wn.y;
+              bestN = wn;
+            }
+          }
+          // Restoring gravity torque to settle cleanly onto the flat face
+          const tiltAxis = cross(bestN, v3(0, 1, 0));
+          body.omega = add(body.omega, scale(tiltAxis, 26 * dt));
+          body.omega = scale(body.omega, 0.975);
+          body.vel = scale(body.vel, 0.97);
+        }
+
+        if (onFloor && speed < 0.14 && angSpeed < 0.28 && body.pos.y < DIE_HALF + 0.08) {
+          body.settleTimer += dt;
+          if (body.settleTimer > 0.16) {
+            finalizeRoll();
+          }
+        } else {
+          body.settleTimer = 0;
+        }
+      }
+
+      function finalizeRoll() {
+        const result = getTopFaceValue();
+        // Snap orientation cleanly flat while preserving natural yaw angle
+        let bestFace = MAIN_FACES_DEF[0];
+        let bestDot = -2;
+        for (const f of MAIN_FACES_DEF) {
+          const wn = qRotateVec(body.q, f.n);
+          if (wn.y > bestDot) {
+            bestDot = wn.y;
+            bestFace = f;
+          }
+        }
+        const curUp = qRotateVec(body.q, bestFace.n);
+        const corrAxis = cross(curUp, v3(0, 1, 0));
+        const corrLen = len(corrAxis);
+        if (corrLen > 0.0001) {
+          const angle = Math.asin(Math.min(1, corrLen));
+          body.q = qNorm(qMul(qFromAxisAngle(corrAxis, angle), body.q));
+        }
+        body.pos.y = DIE_HALF;
+        body.vel = v3(0, 0, 0);
+        body.omega = v3(0, 0, 0);
+        body.rolling = false;
+
+        onRollSettled(result);
+      }
+
+      // =========================================================
+      // 7. 3D Perspective Renderer + Dynamic Convex-Hull Shadow
+      // =========================================================
+      const canvas = document.getElementById('diceCanvas');
+      const ctx = canvas.getContext('2d');
+      let viewW = 320;
+      let viewH = 300;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        viewW = Math.max(100, rect.width);
+        viewH = Math.max(100, rect.height);
+        dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.round(viewW * dpr);
+        canvas.height = Math.round(viewH * dpr);
+      }
+
+      // Camera looking into the stitched valet tray from a natural overhead-angled view
+      const CAM_POS = v3(0, 9.8, 5.1);
+      const CAM_TARGET = v3(0, 0.2, 0.12);
+      const CAM_FWD = norm(sub(CAM_TARGET, CAM_POS));
+      const CAM_RIGHT = norm(cross(CAM_FWD, v3(0, 1, 0)));
+      const CAM_UP = cross(CAM_RIGHT, CAM_FWD);
+
+      // Warm studio key lamp + subtle leather bounce rim light
+      const LIGHT_KEY = norm(v3(0.42, 0.86, 0.34));
+      const LIGHT_RIM = norm(v3(-0.65, 0.38, -0.58));
+
+      function projectPoint(p) {
+        const rel = sub(p, CAM_POS);
+        const cx = dot(rel, CAM_RIGHT);
+        const cy = dot(rel, CAM_UP);
+        const cz = dot(rel, CAM_FWD);
+        const focal = Math.min(viewW, viewH) * 1.46;
+        const invZ = focal / Math.max(0.5, cz);
+        return {
+          x: viewW * 0.5 + cx * invZ,
+          y: viewH * 0.52 - cy * invZ,
+          z: cz
+        };
+      }
+
+      // Monotone-chain 2D Convex Hull for ultra-smooth accurate ground shadow
+      function convexHull2D(pts) {
+        if (pts.length <= 3) return pts;
+        const sorted = pts.slice().sort((a, b) => (a.x === b.x ? a.y - b.y : a.x - b.x));
+        const cross2 = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+        const lower = [];
+        for (const p of sorted) {
+          while (lower.length >= 2 && cross2(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) {
+            lower.pop();
+          }
+          lower.push(p);
+        }
+        const upper = [];
+        for (let i = sorted.length - 1; i >= 0; i--) {
+          const p = sorted[i];
+          while (upper.length >= 2 && cross2(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) {
+            upper.pop();
+          }
+          upper.push(p);
+        }
+        lower.pop();
+        upper.pop();
+        return lower.concat(upper);
+      }
+
+      function shadeColor(rgb, factor, specBoost, specRgb) {
+        const r = Math.min(255, Math.max(0, Math.round(rgb[0] * factor + specRgb[0] * specBoost)));
+        const g = Math.min(255, Math.max(0, Math.round(rgb[1] * factor + specRgb[1] * specBoost)));
+        const b = Math.min(255, Math.max(0, Math.round(rgb[2] * factor + specRgb[2] * specBoost)));
+        return `rgb(${r},${g},${b})`;
+      }
+
+      function drawShadow() {
+        const shadowPts = [];
+        const lightDrop = norm(v3(0.28, 1.0, 0.22));
+        for (let i = 0; i < DIE_MESH.colliderVerts.length; i++) {
+          const rv = qRotateVec(body.q, DIE_MESH.colliderVerts[i]);
+          const wp = add(body.pos, rv);
+          const t = Math.max(0, wp.y) / lightDrop.y;
+          const sp = v3(wp.x - lightDrop.x * t, 0.01, wp.z - lightDrop.z * t);
+          shadowPts.push(projectPoint(sp));
+        }
+
+        const hull = convexHull2D(shadowPts);
+        if (hull.length < 3) return;
+
+        // Centroid of shadow hull
+        let cx = 0, cy = 0;
+        for (const p of hull) { cx += p.x; cy += p.y; }
+        cx /= hull.length;
+        cy /= hull.length;
+
+        const lift = Math.max(0, body.pos.y - DIE_HALF);
+        const softScale = 1 + lift * 0.14;
+        const baseAlpha = Math.max(0.12, 0.44 - lift * 0.075);
+
+        const layers = [
+          { scale: softScale * 1.24, alpha: baseAlpha * 0.28 },
+          { scale: softScale * 1.10, alpha: baseAlpha * 0.48 },
+          { scale: Math.max(0.95, 1.01 - lift * 0.03), alpha: baseAlpha * 0.85 }
+        ];
+
+        for (const layer of layers) {
+          ctx.beginPath();
+          for (let i = 0; i < hull.length; i++) {
+            const px = cx + (hull[i].x - cx) * layer.scale;
+            const py = cy + (hull[i].y - cy) * layer.scale;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = `rgba(6, 2, 0, ${layer.alpha.toFixed(3)})`;
+          ctx.fill();
+        }
+      }
+
+      function drawImpactPuffs(dt) {
+        for (let i = impactPuffs.length - 1; i >= 0; i--) {
+          const p = impactPuffs[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.z += p.vz * dt;
+          p.vy -= 4.2 * dt;
+          p.life -= dt * 2.2;
+          if (p.life <= 0) {
+            impactPuffs.splice(i, 1);
+            continue;
+          }
+          const proj = projectPoint(v3(p.x, Math.max(0.02, p.y), p.z));
+          ctx.beginPath();
+          ctx.arc(proj.x, proj.y, p.size * (1.2 - p.life * 0.4), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(226, 186, 126, ${(p.life * 0.34).toFixed(3)})`;
+          ctx.fill();
+        }
+      }
+
+      function drawPip(faceCenterW, uW, vW, wn, pu, pv, radius, isAce, mat) {
+        const pipCenterW = add(faceCenterW, add(scale(uW, pu), scale(vW, pv)));
+        const segs = 18;
+        const ring2D = [];
+        let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+
+        for (let i = 0; i < segs; i++) {
+          const ang = (i / segs) * Math.PI * 2;
+          const ptW = add(
+            pipCenterW,
+            add(scale(uW, Math.cos(ang) * radius), scale(vW, Math.sin(ang) * radius))
+          );
+          const p2 = projectPoint(ptW);
+          ring2D.push(p2);
+          if (p2.x < minX) minX = p2.x;
+          if (p2.x > maxX) maxX = p2.x;
+          if (p2.y < minY) minY = p2.y;
+          if (p2.y > maxY) maxY = p2.y;
+        }
+
+        // Concave dimple shading: light catches far inner wall opposite LIGHT_KEY
+        const lightInPlaneU = dot(LIGHT_KEY, uW);
+        const lightInPlaneV = dot(LIGHT_KEY, vW);
+        const innerHiW = add(
+          pipCenterW,
+          add(scale(uW, -lightInPlaneU * radius * 0.42), scale(vW, -lightInPlaneV * radius * 0.42))
+        );
+        const hi2D = projectPoint(innerHiW);
+        const c2D = projectPoint(pipCenterW);
+        const approxR = Math.max(2, ((maxX - minX) + (maxY - minY)) * 0.28);
+
+        // Decorative antique brass outer ring for Ace (1)
+        if (isAce) {
+          const outerR = radius * 1.38;
+          ctx.beginPath();
+          for (let i = 0; i <= segs; i++) {
+            const ang = (i / segs) * Math.PI * 2;
+            const ptW = add(
+              pipCenterW,
+              add(scale(uW, Math.cos(ang) * outerR), scale(vW, Math.sin(ang) * outerR))
+            );
+            const p2 = projectPoint(ptW);
+            if (i === 0) ctx.moveTo(p2.x, p2.y);
+            else ctx.lineTo(p2.x, p2.y);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = mat.aceRing;
+          ctx.lineWidth = 1.35;
+          ctx.stroke();
+        }
+
+        // Recessed dimple fill
+        ctx.beginPath();
+        for (let i = 0; i < ring2D.length; i++) {
+          if (i === 0) ctx.moveTo(ring2D[i].x, ring2D[i].y);
+          else ctx.lineTo(ring2D[i].x, ring2D[i].y);
+        }
+        ctx.closePath();
+
+        const grad = ctx.createRadialGradient(hi2D.x, hi2D.y, approxR * 0.12, c2D.x, c2D.y, approxR * 1.15);
+        if (isAce && currentMaterial === 'ivory') {
+          grad.addColorStop(0, '#B5422B');
+          grad.addColorStop(0.55, mat.aceAccent);
+          grad.addColorStop(1, '#2B0A04');
+        } else {
+          grad.addColorStop(0, mat.pipMid);
+          grad.addColorStop(0.68, mat.pipDark);
+          grad.addColorStop(1, '#0F0603');
+        }
+
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Crisp metallic/carved rim catch-light
+        ctx.strokeStyle = mat.pipRim;
+        ctx.lineWidth = Math.max(0.75, approxR * 0.14);
+        ctx.stroke();
+      }
+
+      function drawDie() {
+        const mat = MATERIALS[currentMaterial];
+        const visibleFacets = [];
+
+        for (let i = 0; i < DIE_MESH.facets.length; i++) {
+          const f = DIE_MESH.facets[i];
+          const wn = qRotateVec(body.q, f.n);
+
+          // World-space vertex positions
+          const wVerts = f.verts.map(v => add(body.pos, qRotateVec(body.q, v)));
+          let avg = v3(0, 0, 0);
+          for (const wv of wVerts) avg = add(avg, wv);
+          avg = scale(avg, 1 / wVerts.length);
+
+          // Exact perspective back-face culling
+          const viewDir = norm(sub(CAM_POS, avg));
+          if (dot(wn, viewDir) <= 0.002) continue;
+
+          const pVerts = wVerts.map(projectPoint);
+          let depth = 0;
+          for (const pv of pVerts) depth += pv.z;
+          depth /= pVerts.length;
+
+          visibleFacets.push({ f, wn, wVerts, pVerts, avg, viewDir, depth });
+        }
+
+        // Sort far-to-near for crisp anti-aliased edge overlap
+        visibleFacets.sort((a, b) => b.depth - a.depth);
+
+        for (const item of visibleFacets) {
+          const { f, wn, pVerts, viewDir } = item;
+
+          // Blinn-Phong lighting + warm leather bounce from floor
+          const diffKey = Math.max(0, dot(wn, LIGHT_KEY));
+          const diffRim = Math.max(0, dot(wn, LIGHT_RIM)) * 0.24;
+          const floorBounce = Math.max(0, -wn.y) * 0.16;
+          const ambient = 0.34;
+          const lightFactor = ambient + diffKey * 0.66 + diffRim + floorBounce;
+
+          const halfVec = norm(add(LIGHT_KEY, viewDir));
+          const specPow = f.kind === 'main' ? 28 : 44;
+          const spec = Math.pow(Math.max(0, dot(wn, halfVec)), specPow) * mat.specStrength * (f.kind === 'main' ? 0.65 : 1.15);
+
+          const baseRgb = f.kind === 'main' ? mat.base : mat.bevel;
+          const fillCol = shadeColor(baseRgb, lightFactor, spec, mat.specColor);
+
+          ctx.beginPath();
+          for (let k = 0; k < pVerts.length; k++) {
+            if (k === 0) ctx.moveTo(pVerts[k].x, pVerts[k].y);
+            else ctx.lineTo(pVerts[k].x, pVerts[k].y);
+          }
+          ctx.closePath();
+
+          // Subtle gradient across main faces for realistic material sheen
+          if (f.kind === 'main' && pVerts.length === 4) {
+            const g = ctx.createLinearGradient(pVerts[0].x, pVerts[0].y, pVerts[2].x, pVerts[2].y);
+            g.addColorStop(0, shadeColor(baseRgb, lightFactor * 1.05, spec * 1.15, mat.specColor));
+            g.addColorStop(1, shadeColor(baseRgb, lightFactor * 0.94, spec * 0.5, mat.specColor));
+            ctx.fillStyle = g;
+          } else {
+            ctx.fillStyle = fillCol;
+          }
+          ctx.fill();
+
+          // Seal micro-subpixel seams cleanly between adjacent bevel facets
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = fillCol;
+          ctx.lineWidth = 1.15;
+          ctx.stroke();
+
+          // Draw 3D-projected recessed pips on visible main faces
+          if (f.kind === 'main') {
+            const centerW = add(body.pos, qRotateVec(body.q, f.center));
+            const uW = qRotateVec(body.q, f.u);
+            const vW = qRotateVec(body.q, f.v);
+            const pips = PIP_LAYOUTS[f.value];
+            const isAce = f.value === 1;
+            const pipR = isAce ? 0.21 : 0.142;
+
+            for (const [pu, pv] of pips) {
+              drawPip(centerW, uW, vW, wn, pu, pv, pipR, isAce, mat);
+            }
+          }
+        }
+      }
+
+      // =========================================================
+      // 8. Touch / Mouse Flick-to-Throw Gesture on the Leather Tray
+      // =========================================================
+      const trayPit = document.getElementById('trayPit');
+      let dragState = null;
+
+      function getPointerCoords(e) {
+        const rect = trayPit.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+          t: performance.now()
+        };
+      }
+
+      trayPit.addEventListener('pointerdown', e => {
+        if (body.rolling) return;
+        trayPit.setPointerCapture(e.pointerId);
+        const pt = getPointerCoords(e);
+        dragState = { start: pt, last: pt, pointerId: e.pointerId };
+      });
+
+      trayPit.addEventListener('pointermove', e => {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        dragState.last = getPointerCoords(e);
+      });
+
+      function finishDrag(e) {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const end = getPointerCoords(e);
+        const dx = end.x - dragState.start.x;
+        const dy = end.y - dragState.start.y;
+        const dist = Math.hypot(dx, dy);
+        const elapsed = Math.max(40, end.t - dragState.start.t);
+        dragState = null;
+
+        if (dist > 22) {
+          // Flick direction mapped cleanly to 3D tray coordinates
+          const dirX = dx / dist;
+          const dirZ = dy / dist;
+          const flickSpeed = Math.min(13.5, Math.max(5.5, (dist / elapsed) * 7.2));
+          launchDice(dirX, dirZ, flickSpeed);
+        } else {
+          // Tap directly on tray also rolls the die
+          launchDice();
+        }
+      }
+
+      trayPit.addEventListener('pointerup', finishDrag);
+      trayPit.addEventListener('pointercancel', () => { dragState = null; });
+
+      function drawDragGuide() {
+        if (!dragState) return;
+        const { start, last } = dragState;
+        const dx = last.x - start.x;
+        const dy = last.y - start.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 16) return;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(start.x, start.y);
+        ctx.lineTo(last.x, last.y);
+        ctx.strokeStyle = 'rgba(242, 211, 145, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 6]);
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(last.x, last.y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(242, 211, 145, 0.78)';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // =========================================================
+      // 9. UI State, Discount Scale, Voucher & Settings Sheet
+      // =========================================================
+      const scaleStrip = document.getElementById('scaleStrip');
+      const rollBtn = document.getElementById('rollBtn');
+      const rollBtnLabel = document.getElementById('rollBtnLabel');
+      const trayHint = document.getElementById('trayHint');
+      const resultCard = document.getElementById('resultCard');
+      const resultIdle = document.getElementById('resultIdle');
+      const resultWon = document.getElementById('resultWon');
+      const wonAmount = document.getElementById('wonAmount');
+      const rolledNum = document.getElementById('rolledNum');
+      const voucherCodeEl = document.getElementById('voucherCode');
+      const historyDots = document.getElementById('historyDots');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimeout = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function renderScaleStrip(activeVal = lastRolledValue) {
+        scaleStrip.innerHTML = '';
+        for (let i = 1; i <= 6; i++) {
+          const pill = document.createElement('div');
+          pill.className = 'scale-pill' + (activeVal === i ? ' active' : '');
+          pill.innerHTML = `
+            <span class="die-num">تاس ${toFa(i)}</span>
+            <span class="disc-val">${toFa(i * discountMultiplier)}٪</span>
+          `;
+          scaleStrip.appendChild(pill);
+        }
+      }
+
+      function setRollingUI(isRolling) {
+        rollBtn.disabled = isRolling;
+        rollBtn.classList.toggle('rolling', isRolling);
+        rollBtnLabel.textContent = isRolling ? 'در حال چرخش تاس...' : (lastRolledValue ? 'پرتاب مجدد تاس' : 'انداختن تاس');
+        trayHint.classList.toggle('hidden', isRolling || lastRolledValue !== null);
+        if (isRolling) {
+          renderScaleStrip(null);
+        }
+      }
+
+      function generatePreviewCode(discountPct) {
+        const randSuffix = Math.floor(100 + Math.random() * 900);
+        return `CHRM-${discountPct}${randSuffix}`;
+      }
+
+      function onRollSettled(value) {
+        lastRolledValue = value;
+        const pct = value * discountMultiplier;
+        const code = generatePreviewCode(pct);
+
+        setRollingUI(false);
+        renderScaleStrip(value);
+
+        resultIdle.classList.add('hidden');
+        resultWon.classList.add('visible');
+        wonAmount.textContent = `${toFa(pct)}٪ تخفیف`;
+        rolledNum.textContent = toFa(value);
+        voucherCodeEl.textContent = code;
+
+        resultCard.classList.remove('celebrate');
+        void resultCard.offsetWidth;
+        resultCard.classList.add('celebrate');
+
+        rollHistory.unshift({ value, pct });
+        if (rollHistory.length > 5) rollHistory.pop();
+        renderHistory();
+
+        playRevealChime(value);
+      }
+
+      function renderHistory() {
+        if (rollHistory.length === 0) {
+          historyDots.innerHTML = '<span style="opacity:0.65">هنوز تاسی نریخته‌اید</span>';
+          return;
+        }
+        historyDots.innerHTML = rollHistory
+          .map(item => `<span class="history-chip">${toFa(item.value)} ← ${toFa(item.pct)}٪</span>`)
+          .join('');
+      }
+
+      // Buttons & Sheet Controls
+      rollBtn.addEventListener('click', () => {
+        if (!body.rolling) launchDice();
+      });
+
+      document.getElementById('copyBtn').addEventListener('click', () => {
+        const code = voucherCodeEl.textContent;
+        try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.copyToClipboard === 'function') {
+            window.AndroidBridge.copyToClipboard(code);
+            showToast(`کد ${code} کپی شد`);
+            return;
+          }
+        } catch (_) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(() => {
+            showToast(`کد ${code} کپی شد`);
+          }).catch(() => {
+            fallbackCopy(code);
+          });
+        } else {
+          fallbackCopy(code);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(`کد ${text} کپی شد`);
+        } catch (_) {
+          showToast(`کد تخفیف: ${text}`);
+        }
+        document.body.removeChild(ta);
+      }
+
+      const soundBtn = document.getElementById('soundBtn');
+      const soundIconOn = document.getElementById('soundIconOn');
+      const soundIconOff = document.getElementById('soundIconOff');
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.classList.toggle('muted', !soundEnabled);
+        soundIconOn.style.display = soundEnabled ? '' : 'none';
+        soundIconOff.style.display = soundEnabled ? 'none' : '';
+        showToast(soundEnabled ? 'صدای پرتاب تاس فعال شد' : 'صدا قطع شد');
+      });
+
+      const settingsSheet = document.getElementById('settingsSheet');
+      document.getElementById('settingsBtn').addEventListener('click', () => {
+        settingsSheet.classList.add('open');
+      });
+      document.getElementById('closeSheetBtn').addEventListener('click', () => {
+        settingsSheet.classList.remove('open');
+      });
+      settingsSheet.addEventListener('click', e => {
+        if (e.target === settingsSheet) settingsSheet.classList.remove('open');
+      });
+
+      document.getElementById('multiplierGrid').addEventListener('click', e => {
+        const btn = e.target.closest('.opt-btn');
+        if (!btn) return;
+        discountMultiplier = Number(btn.dataset.mult) || 1;
+        document.querySelectorAll('#multiplierGrid .opt-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        renderScaleStrip(lastRolledValue);
+        if (lastRolledValue !== null) {
+          const pct = lastRolledValue * discountMultiplier;
+          wonAmount.textContent = `${toFa(pct)}٪ تخفیف`;
+        }
+      });
+
+      document.getElementById('materialGrid').addEventListener('click', e => {
+        const btn = e.target.closest('.opt-btn');
+        if (!btn) return;
+        currentMaterial = btn.dataset.mat || 'ivory';
+        document.querySelectorAll('#materialGrid .opt-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+
+      // Allow Android host to inject safe-area insets cleanly
+      window.applySafeInsets = function(topPx, bottomPx) {
+        document.documentElement.style.setProperty('--safe-top', `${topPx}px`);
+        document.documentElement.style.setProperty('--safe-bottom', `${bottomPx}px`);
+      };
+
+      // =========================================================
+      // 10. Main 60fps Loop
+      // =========================================================
+      let lastFrameTime = performance.now();
+
+      function renderLoop(now) {
+        const frameDt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+
+        // Sub-step physics at 240Hz for realistic corner bounce & settling
+        const subSteps = 4;
+        const subDt = frameDt / subSteps;
+        for (let s = 0; s < subSteps; s++) {
+          stepPhysics(subDt);
+        }
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, viewW, viewH);
+
+        drawShadow();
+        drawImpactPuffs(frameDt);
+        drawDie();
+        drawDragGuide();
+
+        requestAnimationFrame(renderLoop);
+      }
+
+      // Initialize
+      generateLeatherGrainTexture();
+      renderScaleStrip(null);
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      requestAnimationFrame(renderLoop);
+    })();
+  </script>
+</body>
+</html>

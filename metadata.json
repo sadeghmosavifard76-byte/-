@@ -1,0 +1,6 @@
+{
+  "name": "تاس تخفیف",
+  "description": "اپلیکیشن تخفیف مشتری با تم چرم طبیعی و پرتاب تاس سه‌بعدی (پیش‌نمایش HTML)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
