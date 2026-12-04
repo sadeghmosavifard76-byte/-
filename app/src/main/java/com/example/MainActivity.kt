@@ -86,6 +86,25 @@ private class DicePreviewBridge(
     }
 
     @JavascriptInterface
+    fun onPuzzleSnap() {
+        hostView.post {
+            hostView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        }
+    }
+
+    @JavascriptInterface
+    fun onPuzzleSolved() {
+        hostView.post {
+            val feedback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                HapticFeedbackConstants.CONFIRM
+            } else {
+                HapticFeedbackConstants.LONG_PRESS
+            }
+            hostView.performHapticFeedback(feedback)
+        }
+    }
+
+    @JavascriptInterface
     fun copyToClipboard(code: String) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboard?.setPrimaryClip(ClipData.newPlainText("DiscountCode", code))
