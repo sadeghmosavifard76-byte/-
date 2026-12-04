@@ -732,9 +732,10 @@
       border-color: var(--gold-bright);
       box-shadow: 0 0 0 1px rgba(242, 211, 145, 0.5);
     }
-    .gallery-item canvas {
+    .gallery-item img {
       width: 100%;
       aspect-ratio: 1 / 1;
+      object-fit: cover;
       border-radius: 9px;
       display: block;
       background: #24120A;
@@ -790,12 +791,12 @@
         </div>
         <div class="brand-titles">
           <h1 id="headerTitle" class="brand-title">پازل تخفیف چرمی</h1>
-          <p id="headerSub" class="brand-sub">۱۰۰ طرح اصیل ایرانی • تخفیف رندم تا ۱۰٪</p>
+          <p id="headerSub" class="brand-sub">مکان‌های تاریخی و تفریحی ایران • تخفیف رندم تا ۱۰٪</p>
         </div>
       </div>
 
       <div class="header-actions">
-        <button id="galleryBtn" class="icon-btn" type="button" aria-label="گالری ۱۰۰ طرح" title="گالری ۱۰۰ طرح">
+        <button id="galleryBtn" class="icon-btn" type="button" aria-label="گالری مکان‌های ایران" title="گالری مکان‌های ایران">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="7" height="7" rx="1.5"/>
             <rect x="14" y="3" width="7" height="7" rx="1.5"/>
@@ -829,7 +830,7 @@
 
     <!-- Mode Switcher (Puzzle primary + 3D Dice preserved) -->
     <nav class="mode-switcher" aria-label="انتخاب بازی تخفیف">
-      <button id="tabPuzzle" class="mode-tab active" type="button">پازل چرمی (۱۰۰ طرح)</button>
+      <button id="tabPuzzle" class="mode-tab active" type="button">پازل مکان‌های ایران</button>
       <button id="tabDice" class="mode-tab" type="button">تاس سه‌بعدی</button>
     </nav>
 
@@ -837,11 +838,11 @@
     <section id="puzzleView" class="mode-view active">
       <div class="design-plaque">
         <div class="plaque-right">
-          <div id="puzzleDesignTitle" class="plaque-title">تخت جمشید — چرم سوخته</div>
-          <div id="puzzleDesignSub" class="plaque-meta">ستون‌های آپادانا • ۰ حرکت</div>
+          <div id="puzzleDesignTitle" class="plaque-title">تخت جمشید (شیراز)</div>
+          <div id="puzzleDesignSub" class="plaque-meta">میراث جهانی هخامنشی • ۰ حرکت</div>
         </div>
         <div class="plaque-badges">
-          <span id="puzzleDesignNum" class="meta-badge">طرح ۱ از ۱۰۰</span>
+          <span id="puzzleDesignNum" class="meta-badge">تصویر ۱ از ۲۰</span>
         </div>
       </div>
 
@@ -881,7 +882,7 @@
             <polyline points="21 16 21 21 16 21"/>
             <line x1="15" y1="15" x2="21" y2="21"/>
           </svg>
-          طرح رندم
+          عکس بعدی
         </button>
       </div>
 
@@ -919,7 +920,7 @@
           </div>
 
           <button id="playNextPuzzleBtn" class="primary-cta" type="button" style="display:none">
-            پازل بعدی (طرح رندم از ۱۰۰ طرح)
+            پازل بعدی (مکان رندم جدید)
           </button>
         </div>
       </section>
@@ -983,11 +984,11 @@
     </section>
   </main>
 
-  <!-- 100-Design Explorer Gallery Sheet -->
-  <div id="gallerySheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="گالری ۱۰۰ طرح چرمی و ایرانی">
+  <!-- 20 Iconic Iranian Landmarks Gallery Sheet -->
+  <div id="gallerySheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="گالری مکان‌های تاریخی و تفریحی ایران">
     <div class="sheet-panel">
       <div class="sheet-header">
-        <h2>گالری ۱۰۰ طرح ایرانی و چرمی</h2>
+        <h2>مکان‌های تاریخی و تفریحی ایران</h2>
         <button id="closeGalleryBtn" class="icon-btn" type="button" aria-label="بستن گالری">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -996,10 +997,9 @@
       </div>
 
       <div id="galleryFilters" class="filter-row">
-        <button class="filter-chip active" type="button" data-cat="all">همه (۱۰۰)</button>
-        <button class="filter-chip" type="button" data-cat="monument">بناهای تاریخی (۴۵)</button>
-        <button class="filter-chip" type="button" data-cat="symbol">نمادهای ایرانی (۳۵)</button>
-        <button class="filter-chip" type="button" data-cat="leather">چرم و هنر (۲۰)</button>
+        <button class="filter-chip active" type="button" data-cat="all">همه (۲۰ مکان)</button>
+        <button class="filter-chip" type="button" data-cat="historical">بناهای تاریخی (۱۲)</button>
+        <button class="filter-chip" type="button" data-cat="recreational">تفریحی و طبیعت (۸)</button>
       </div>
 
       <div id="galleryGrid" class="gallery-grid"></div>
@@ -1110,7 +1110,7 @@
         onStateChange(st) {
           puzzleDesignTitle.textContent = st.design.fullTitle;
           puzzleDesignSub.textContent = `${st.design.subtitle} • ${toFa(st.moves)} حرکت`;
-          puzzleDesignNum.textContent = `طرح ${toFa(st.design.id)} از ۱۰۰`;
+          puzzleDesignNum.textContent = `تصویر ${toFa(st.design.id)} از ${toFa(Art.CATALOG.length)}`;
 
           puzzleProgressLabel.textContent = `${toFa(st.lockedCount)} از ${toFa(st.totalPieces)} تکه`;
           const pct = Math.round((st.lockedCount / Math.max(1, st.totalPieces)) * 100);
@@ -1138,7 +1138,7 @@
           puzzleWonAmount.textContent = `${toFa(val)}٪ تخفیف`;
         },
         onDiscountSettled(res) {
-          puzzleWonLabel.textContent = `آفرین! تخفیف شانسی شما روی طرح «${res.design.title}»`;
+          puzzleWonLabel.textContent = `آفرین! تخفیف شانسی شما روی تصویر «${res.design.title}»`;
           puzzleWonAmount.textContent = `${toFa(res.discount)}٪ تخفیف`;
           puzzleOdometer.textContent = `${toFa(res.discount)}٪`;
           puzzleStatsMeta.textContent = `حل‌شده در ${toFa(res.moves)} حرکت • ${toFa(res.elapsedSec)} ثانیه`;
@@ -1252,7 +1252,7 @@
         diceEngine.setActive(!isPuzzle);
         headerTitle.textContent = isPuzzle ? 'پازل تخفیف چرمی' : 'تاس تخفیف سه‌بعدی';
         headerSub.textContent = isPuzzle
-          ? '۱۰۰ طرح اصیل ایرانی • تخفیف رندم تا ۱۰٪'
+          ? 'مکان‌های تاریخی و تفریحی ایران • تخفیف رندم تا ۱۰٪'
           : 'پرتاب طبیعی تاس روی سینی چرم دست‌دوز';
       }
 
@@ -1266,17 +1266,12 @@
       const galleryGrid = document.getElementById('galleryGrid');
       const galleryFilters = document.getElementById('galleryFilters');
       let currentFilter = 'all';
-      let galleryObserver = null;
-
       function renderGallery() {
-        if (galleryObserver) galleryObserver.disconnect();
         galleryGrid.innerHTML = '';
 
         const activeId = puzzleEngine.getDesignId();
         const items = Art.CATALOG.filter(d => currentFilter === 'all' || d.category === currentFilter);
-
         const frag = document.createDocumentFragment();
-        const canvasesToObserve = [];
 
         for (const item of items) {
           const card = document.createElement('button');
@@ -1284,19 +1279,18 @@
           card.className = 'gallery-item' + (item.id === activeId ? ' current' : '');
           card.dataset.designId = item.id;
 
-          const thumb = document.createElement('canvas');
-          thumb.width = 160;
-          thumb.height = 160;
-          thumb.dataset.designId = item.id;
-          thumb.dataset.rendered = '0';
+          const thumb = document.createElement('img');
+          thumb.src = item.src;
+          thumb.alt = item.fullTitle;
+          thumb.loading = 'lazy';
 
           const titleEl = document.createElement('div');
           titleEl.className = 'g-title';
-          titleEl.textContent = `${toFa(item.id)}. ${item.title}`;
+          titleEl.textContent = item.title;
 
           const subEl = document.createElement('div');
           subEl.className = 'g-sub';
-          subEl.textContent = item.editionName;
+          subEl.textContent = item.city;
 
           card.appendChild(thumb);
           card.appendChild(titleEl);
@@ -1308,33 +1302,13 @@
             peekBtn.classList.remove('active');
             puzzleEngine.startPuzzle(item.id);
             gallerySheet.classList.remove('open');
-            showToast(`طرح ${toFa(item.id)}: ${item.fullTitle}`);
+            showToast(item.fullTitle);
           });
 
           frag.appendChild(card);
-          canvasesToObserve.push(thumb);
         }
 
         galleryGrid.appendChild(frag);
-
-        if ('IntersectionObserver' in window) {
-          galleryObserver = new IntersectionObserver(entries => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
-                const c = entry.target;
-                if (c.dataset.rendered === '0') {
-                  Art.renderDesignToCanvas(c, Number(c.dataset.designId));
-                  c.dataset.rendered = '1';
-                }
-                galleryObserver.unobserve(c);
-              }
-            }
-          }, { root: galleryGrid, rootMargin: '140px' });
-
-          canvasesToObserve.forEach(c => galleryObserver.observe(c));
-        } else {
-          canvasesToObserve.forEach(c => Art.renderDesignToCanvas(c, Number(c.dataset.designId)));
-        }
       }
 
       document.getElementById('galleryBtn').addEventListener('click', () => {
