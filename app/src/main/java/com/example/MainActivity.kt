@@ -23,7 +23,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,7 +39,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.ai.AssistantSettings
+import com.example.ai.ChatTurn
+import com.example.ai.LeatherAiRepository
+import com.example.ai.PlaceholderLeatherAiRepository
 import com.example.ui.theme.MyApplicationTheme
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
 
 private const val LOCAL_PREVIEW_URL = "file:///android_asset/index.html"
 
@@ -59,48 +71,55 @@ class MainActivity : ComponentActivity() {
 
 private class DicePreviewBridge(
     private val context: Context,
-    private val hostView: View
+    private val hostWebView: WebView,
+    private val aiRepository: LeatherAiRepository
 ) {
+    private val bridgeScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    fun dispose() {
+        bridgeScope.cancel()
+    }
+
     @JavascriptInterface
     fun onDiceBounce(intensity: Double) {
-        hostView.post {
+        hostWebView.post {
             val feedback = if (intensity > 0.55) {
                 HapticFeedbackConstants.KEYBOARD_TAP
             } else {
                 HapticFeedbackConstants.CLOCK_TICK
             }
-            hostView.performHapticFeedback(feedback)
+            hostWebView.performHapticFeedback(feedback)
         }
     }
 
     @JavascriptInterface
     fun onDiceLand(value: Int) {
-        hostView.post {
+        hostWebView.post {
             val feedback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 HapticFeedbackConstants.CONFIRM
             } else {
                 HapticFeedbackConstants.LONG_PRESS
             }
-            hostView.performHapticFeedback(feedback)
+            hostWebView.performHapticFeedback(feedback)
         }
     }
 
     @JavascriptInterface
     fun onPuzzleSnap() {
-        hostView.post {
-            hostView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        hostWebView.post {
+            hostWebView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         }
     }
 
     @JavascriptInterface
     fun onPuzzleSolved() {
-        hostView.post {
+        hostWebView.post {
             val feedback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 HapticFeedbackConstants.CONFIRM
             } else {
                 HapticFeedbackConstants.LONG_PRESS
             }
-            hostView.performHapticFeedback(feedback)
+            hostWebView.performHapticFeedback(feedback)
         }
     }
 
@@ -108,8 +127,76 @@ private class DicePreviewBridge(
     fun copyToClipboard(code: String) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboard?.setPrimaryClip(ClipData.newPlainText("DiscountCode", code))
-        hostView.post {
-            hostView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        hostWebView.post {
+            hostWebView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        }
+    }
+
+    @JavascriptInterface
+    fun askOnlineAi(requestId: String, payloadJson: String) {
+        bridgeScope.launch {
+            val responseJson = try {
+                val root = JSONObject(payloadJson)
+                val prompt = root.optString("prompt", "")
+                val settingsObj = root.optJSONObject("settings")
+                val settings = AssistantSettings(
+                    mode = settingsObj?.optString("mode", "hybrid") ?: "hybrid",
+                    tone = settingsObj?.optString("tone", "friendly") ?: "friendly",
+                    length = settingsObj?.optString("length", "balanced") ?: "balanced",
+                    specialty = settingsObj?.optString("specialty", "all") ?: "all",
+                    bulletFormat = settingsObj?.optBoolean("bulletFormat", true) ?: true,
+                    includeCareTip = settingsObj?.optBoolean("includeCareTip", true) ?: true,
+                    showFollowUps = settingsObj?.optBoolean("showFollowUps", true) ?: true,
+                    userName = settingsObj?.optString("userName", "") ?: "",
+                    customInstruction = settingsObj?.optString("customInstruction", "") ?: ""
+                )
+
+                val historyList = mutableListOf<ChatTurn>()
+                val historyArr = root.optJSONArray("history")
+                if (historyArr != null) {
+                    for (i in 0 until historyArr.length()) {
+                        val item = historyArr.optJSONObject(i) ?: continue
+                        historyList.add(
+                            ChatTurn(
+                                role = item.optString("role", "user"),
+                                text = item.optString("text", "")
+                            )
+                        )
+                    }
+                }
+
+                val reply = aiRepository.generateReply(prompt, settings, historyList)
+                JSONObject().apply {
+                    put("text", reply.text)
+                    put("isPlaceholder", reply.isPlaceholder)
+                    if (reply.notice != null) {
+                        put("notice", reply.notice)
+                    }
+                    put("followUps", JSONArray(reply.followUps))
+                }
+            } catch (_: Exception) {
+                JSONObject().apply {
+                    put(
+                        "text",
+                        "[پاسخ نمونه حالت آنلاین] در پردازش درخواست خطایی رخ داد. می‌توانید از حالت آفلاین تخصصی استفاده کنید."
+                    )
+                    put("isPlaceholder", true)
+                    put(
+                        "notice",
+                        "پاسخ‌های هوش مصنوعی آنلاین (Gemini) نیازمند فعال‌سازی Firebase هستند و فعلاً به‌صورت نمونه نمایش داده می‌شوند."
+                    )
+                    put("followUps", JSONArray())
+                }
+            }
+
+            val safeReqId = JSONObject.quote(requestId)
+            val safeBody = JSONObject.quote(responseJson.toString())
+            hostWebView.post {
+                hostWebView.evaluateJavascript(
+                    "window.onOnlineAiResponse && window.onOnlineAiResponse($safeReqId, $safeBody);",
+                    null
+                )
+            }
         }
     }
 }
@@ -118,12 +205,14 @@ private class DicePreviewBridge(
 @Composable
 fun LeatherDiceHtmlPreviewScreen(modifier: Modifier = Modifier) {
     val density = LocalDensity.current
-    val safeDrawingInsets = WindowInsets.safeDrawing
-    val topInsetDp = with(density) { safeDrawingInsets.getTop(density).toDp().value }
-    val bottomInsetDp = with(density) { safeDrawingInsets.getBottom(density).toDp().value }
+    val systemBarInsets = WindowInsets.systemBars
+    val topInsetDp = with(density) { systemBarInsets.getTop(density).toDp().value }
+    val bottomInsetDp = with(density) { systemBarInsets.getBottom(density).toDp().value }
     val webViewDescription = stringResource(R.string.webview_description)
 
+    val aiRepository: LeatherAiRepository = remember { PlaceholderLeatherAiRepository() }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
+    var bridgeRef by remember { mutableStateOf<DicePreviewBridge?>(null) }
     var pageLoaded by remember { mutableStateOf(false) }
 
     LaunchedEffect(pageLoaded, topInsetDp, bottomInsetDp, webViewRef) {
@@ -139,6 +228,7 @@ fun LeatherDiceHtmlPreviewScreen(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .imePadding()
             .semantics { contentDescription = webViewDescription }
             .testTag("leather_dice_html_preview")
     ) {
@@ -152,10 +242,12 @@ fun LeatherDiceHtmlPreviewScreen(modifier: Modifier = Modifier) {
                     overScrollMode = View.OVER_SCROLL_NEVER
                     isVerticalScrollBarEnabled = false
                     isHorizontalScrollBarEnabled = false
+                    isFocusable = true
+                    isFocusableInTouchMode = true
 
                     settings.apply {
                         javaScriptEnabled = true
-                        domStorageEnabled = false
+                        domStorageEnabled = true
                         allowFileAccess = true
                         allowContentAccess = false
                         mediaPlaybackRequiresUserGesture = false
@@ -165,7 +257,9 @@ fun LeatherDiceHtmlPreviewScreen(modifier: Modifier = Modifier) {
                         setSupportZoom(false)
                     }
 
-                    addJavascriptInterface(DicePreviewBridge(context, this), "AndroidBridge")
+                    val bridge = DicePreviewBridge(context, this, aiRepository)
+                    bridgeRef = bridge
+                    addJavascriptInterface(bridge, "AndroidBridge")
 
                     webChromeClient = WebChromeClient()
                     webViewClient = object : WebViewClient() {
@@ -173,7 +267,7 @@ fun LeatherDiceHtmlPreviewScreen(modifier: Modifier = Modifier) {
                             view: WebView?,
                             request: WebResourceRequest?
                         ): Boolean {
-                            // Keep preview strictly sandboxed to local bundled HTML
+                            // Keep app strictly sandboxed to local bundled HTML
                             return request?.url?.toString() != LOCAL_PREVIEW_URL
                         }
 
@@ -192,6 +286,8 @@ fun LeatherDiceHtmlPreviewScreen(modifier: Modifier = Modifier) {
                 }
             },
             onRelease = { webView ->
+                bridgeRef?.dispose()
+                bridgeRef = null
                 webView.removeJavascriptInterface("AndroidBridge")
                 webView.destroy()
             }

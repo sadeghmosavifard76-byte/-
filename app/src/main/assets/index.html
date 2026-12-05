@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#1A0E09" />
-  <title>پازل تخفیف چرمی | ۱۰۰ طرح ایرانی</title>
+  <title>تاس تخفیف و دستیار چرم طبیعی</title>
+  <link rel="stylesheet" href="./css/assistant.css" />
   <style>
     @font-face {
       font-family: 'Vazirmatn';
@@ -151,29 +152,32 @@
     /* Mode Switcher Pill */
     .mode-switcher {
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 6px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
       padding: 5px;
       border-radius: 16px;
       background: rgba(16, 8, 4, 0.72);
       border: 1px solid rgba(212, 166, 98, 0.24);
       box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.65);
+      flex-shrink: 0;
     }
 
     .mode-tab {
       min-height: 40px;
+      padding: 0 6px;
       border-radius: 12px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted-tan);
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
+      white-space: nowrap;
       transition: all 0.2s ease;
     }
 
@@ -780,7 +784,7 @@
   </style>
 </head>
 <body>
-  <main class="app-shell">
+  <main id="appShell" class="app-shell assistant-mode">
     <!-- Header -->
     <header class="header-bar">
       <div class="brand-group">
@@ -790,8 +794,8 @@
           </svg>
         </div>
         <div class="brand-titles">
-          <h1 id="headerTitle" class="brand-title">پازل تخفیف چرمی</h1>
-          <p id="headerSub" class="brand-sub">مکان‌های تاریخی و تفریحی ایران • تخفیف رندم تا ۱۰٪</p>
+          <h1 id="headerTitle" class="brand-title">دستیار چرم طبیعی</h1>
+          <p id="headerSub" class="brand-sub">مشاور کیف، کفش و پوشاک چرم • آفلاین و آنلاین</p>
         </div>
       </div>
 
@@ -828,14 +832,75 @@
       </div>
     </header>
 
-    <!-- Mode Switcher (Puzzle primary + 3D Dice preserved) -->
-    <nav class="mode-switcher" aria-label="انتخاب بازی تخفیف">
-      <button id="tabPuzzle" class="mode-tab active" type="button">پازل مکان‌های ایران</button>
+    <!-- 3-Tab Mode Switcher -->
+    <nav class="mode-switcher" aria-label="انتخاب بخش اپلیکیشن">
+      <button id="tabAssistant" class="mode-tab active" type="button">دستیار چرم</button>
+      <button id="tabPuzzle" class="mode-tab" type="button">پازل ایران</button>
       <button id="tabDice" class="mode-tab" type="button">تاس سه‌بعدی</button>
     </nav>
 
+    <!-- ==================== VIEW 0: NATURAL LEATHER ASSISTANT ==================== -->
+    <section id="assistantView" class="mode-view active" aria-label="دستیار تخصصی چرم طبیعی">
+      <div class="assistant-status-bar">
+        <div class="assistant-status-meta">
+          <div class="status-pill-row">
+            <span id="assistantModeBadge" class="mode-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="assistantModeBadgeText">حالت ترکیبی (آفلاین + آنلاین)</span>
+            </span>
+          </div>
+          <div id="assistantProfileSummary" class="assistant-profile-summary">لحن صمیمی • متعادل • کیف، کفش و پوشاک</div>
+        </div>
+
+        <div class="assistant-status-actions">
+          <button id="openAssistantSettingsBtn" class="mini-action-btn" type="button" aria-label="تنظیمات پاسخ‌دهی دستیار">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            تنظیمات پاسخ
+          </button>
+          <button id="clearChatBtn" class="mini-action-btn ghost" type="button" aria-label="گفتگوی جدید" title="گفتگوی جدید">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"/>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="firebaseNoticeBanner" class="firebase-notice-banner" role="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span id="firebaseNoticeText">حالت ترکیبی فعال است: موتور تخصصی آفلاین چرم طبیعی بدون محدودیت پاسخ می‌دهد. بخش آنلاین (Gemini) نیازمند فعال‌سازی Firebase است.</span>
+      </div>
+
+      <div class="chat-stage">
+        <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+      </div>
+
+      <div class="chat-composer">
+        <textarea
+          id="chatInput"
+          class="chat-input"
+          rows="1"
+          placeholder="سؤال درباره کیف، کفش یا پوشاک چرم طبیعی بنویسید..."
+          aria-label="پیام به دستیار چرم طبیعی"
+        ></textarea>
+        <button id="chatSendBtn" class="chat-send-btn" type="button" aria-label="ارسال پیام">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 1: LEATHER PUZZLE ==================== -->
-    <section id="puzzleView" class="mode-view active">
+    <section id="puzzleView" class="mode-view">
       <div class="design-plaque">
         <div class="plaque-right">
           <div id="puzzleDesignTitle" class="plaque-title">تخت جمشید (شیراز)</div>
@@ -1053,12 +1118,168 @@
     </div>
   </div>
 
+  <!-- Assistant Response Customization Settings Sheet -->
+  <div id="assistantSettingsSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="تنظیمات نحوه پاسخ‌دهی دستیار چرم">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <h2>تنظیمات پاسخ‌دهی دستیار چرم</h2>
+        <button id="closeAssistantSettingsBtn" class="icon-btn" type="button" aria-label="بستن تنظیمات دستیار">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sheet-scroll-body">
+        <div class="sheet-section">
+          <span class="sheet-label">حالت موتور پاسخ‌دهی (بدون محدودیت گفتگو)</span>
+          <div class="option-grid" id="asstModeOptions">
+            <button type="button" class="opt-btn selected" data-val="hybrid">
+              <span>ترکیبی</span>
+              <small>آفلاین + آنلاین</small>
+            </button>
+            <button type="button" class="opt-btn" data-val="offline">
+              <span>فقط آفلاین</span>
+              <small>سریع و محلی</small>
+            </button>
+            <button type="button" class="opt-btn" data-val="online">
+              <span>آنلاین AI</span>
+              <small>نیازمند Firebase</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="sheet-section">
+          <span class="sheet-label">لحن پاسخ‌گویی دستیار</span>
+          <div class="option-grid-2" id="asstToneOptions">
+            <button type="button" class="opt-btn selected" data-val="friendly">
+              <span>صمیمی و روان</span>
+              <small>محاوره‌ای و گرم</small>
+            </button>
+            <button type="button" class="opt-btn" data-val="formal">
+              <span>رسمی و حرفه‌ای</span>
+              <small>ادبی و محترمانه</small>
+            </button>
+            <button type="button" class="opt-btn" data-val="artisan">
+              <span>استادکار چرم</span>
+              <small>تخصصی و کارگاهی</small>
+            </button>
+            <button type="button" class="opt-btn" data-val="stylist">
+              <span>مشاور استایل</span>
+              <small>ست و پیشنهاد خرید</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="sheet-section">
+          <span class="sheet-label">اندازه و جزئیات پاسخ</span>
+          <div class="option-grid" id="asstLengthOptions">
+            <button type="button" class="opt-btn" data-val="short">
+              <span>کوتاه</span>
+              <small>خلاصه و سریع</small>
+            </button>
+            <button type="button" class="opt-btn selected" data-val="balanced">
+              <span>متعادل</span>
+              <small>کاربردی</small>
+            </button>
+            <button type="button" class="opt-btn" data-val="detailed">
+              <span>کامل و جامع</span>
+              <small>همراه نکته استادکار</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="sheet-section">
+          <span class="sheet-label">حوزه تمرکز محصولات چرم طبیعی</span>
+          <div class="option-grid-2" id="asstSpecialtyOptions">
+            <button type="button" class="opt-btn selected" data-val="all">
+              <span>همه محصولات</span>
+              <small>کیف، کفش و پوشاک</small>
+            </button>
+            <button type="button" class="opt-btn" data-val="bags">
+              <span>کیف و اکسسوری</span>
+              <small>اداری، دوشی، کیف پول</small>
+            </button>
+            <button type="button" class="opt-btn" data-val="shoes">
+              <span>کفش و بوت</span>
+              <small>رسمی، کالج، نیم‌بوت</small>
+            </button>
+            <button type="button" class="opt-btn" data-val="apparel">
+              <span>پوشاک و کت چرم</span>
+              <small>کت، کاپشن، دستکش</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="sheet-section">
+          <span class="sheet-label">ساختار و امکانات پاسخ</span>
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <div class="toggle-row-text">
+                <span>نمایش نکته‌وار و دسته‌بندی‌شده</span>
+                <small>خوانایی سریع با تیتر و بولت</small>
+              </div>
+              <span class="leather-switch">
+                <input id="asstToggleBullets" type="checkbox" checked />
+                <span class="leather-slider"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <div class="toggle-row-text">
+                <span>افزودن نکته نگهداری چرم طبیعی</span>
+                <small>درج یک توصیه مراقبتی در پایان پاسخ</small>
+              </div>
+              <span class="leather-switch">
+                <input id="asstToggleCareTip" type="checkbox" checked />
+                <span class="leather-slider"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row">
+              <div class="toggle-row-text">
+                <span>پیشنهاد سؤال‌های بعدی</span>
+                <small>نمایش دکمه‌های ادامه گفتگو زیر هر پاسخ</small>
+              </div>
+              <span class="leather-switch">
+                <input id="asstToggleFollowUps" type="checkbox" checked />
+                <span class="leather-slider"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sheet-section">
+          <label class="sheet-label" for="asstUserNameInput">نام شما برای خطاب قرار دادن (اختیاری)</label>
+          <input id="asstUserNameInput" class="settings-input" type="text" maxlength="40" placeholder="مثلاً: رضا، مریم..." />
+        </div>
+
+        <div class="sheet-section">
+          <label class="sheet-label" for="asstCustomInstructionInput">دستورالعمل دلخواه نحوه پاسخ‌دهی (اختیاری)</label>
+          <textarea
+            id="asstCustomInstructionInput"
+            class="settings-textarea"
+            maxlength="240"
+            placeholder="مثلاً: بیشتر روی چرم گاوی تمرکز کن، پیشنهاد ست رسمی هم بگو..."
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="sheet-footer-actions">
+        <button id="resetAssistantSettingsBtn" class="secondary-sheet-btn" type="button">بازنشانی پیش‌فرض</button>
+        <button id="saveAssistantSettingsBtn" class="primary-cta" type="button" style="min-height:46px;font-size:0.86rem;">ذخیره تنظیمات</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="./js/audio-haptics.js"></script>
   <script src="./js/art-engine.js"></script>
   <script src="./js/puzzle-engine.js"></script>
   <script src="./js/dice-engine.js"></script>
+  <script src="./js/leather-assistant.js"></script>
+  <script src="./js/assistant-ui.js"></script>
   <script>
     (() => {
       'use strict';
@@ -1233,31 +1454,60 @@
       });
 
       // =====================================================
-      // Mode Switcher
+      // Natural Leather Hybrid Assistant Wiring
       // =====================================================
+      const assistantUI = window.LeatherAssistantUI.createAssistantController({
+        showToast
+      });
+
+      // =====================================================
+      // 3-Tab Mode Switcher (Assistant + Puzzle + 3D Dice)
+      // =====================================================
+      const appShell = document.getElementById('appShell');
+      const tabAssistant = document.getElementById('tabAssistant');
       const tabPuzzle = document.getElementById('tabPuzzle');
       const tabDice = document.getElementById('tabDice');
+      const assistantView = document.getElementById('assistantView');
       const puzzleView = document.getElementById('puzzleView');
       const diceView = document.getElementById('diceView');
       const headerTitle = document.getElementById('headerTitle');
       const headerSub = document.getElementById('headerSub');
+      let currentMode = 'assistant';
 
       function switchMode(mode) {
+        currentMode = mode;
+        const isAssistant = mode === 'assistant';
         const isPuzzle = mode === 'puzzle';
+        const isDice = mode === 'dice';
+
+        appShell.classList.toggle('assistant-mode', isAssistant);
+        tabAssistant.classList.toggle('active', isAssistant);
         tabPuzzle.classList.toggle('active', isPuzzle);
-        tabDice.classList.toggle('active', !isPuzzle);
+        tabDice.classList.toggle('active', isDice);
+
+        assistantView.classList.toggle('active', isAssistant);
         puzzleView.classList.toggle('active', isPuzzle);
-        diceView.classList.toggle('active', !isPuzzle);
+        diceView.classList.toggle('active', isDice);
+
         puzzleEngine.setActive(isPuzzle);
-        diceEngine.setActive(!isPuzzle);
-        headerTitle.textContent = isPuzzle ? 'پازل تخفیف چرمی' : 'تاس تخفیف سه‌بعدی';
-        headerSub.textContent = isPuzzle
-          ? 'مکان‌های تاریخی و تفریحی ایران • تخفیف رندم تا ۱۰٪'
-          : 'پرتاب طبیعی تاس روی سینی چرم دست‌دوز';
+        diceEngine.setActive(isDice);
+
+        if (isAssistant) {
+          headerTitle.textContent = 'دستیار چرم طبیعی';
+          headerSub.textContent = 'مشاور کیف، کفش و پوشاک چرم • آفلاین و آنلاین';
+        } else if (isPuzzle) {
+          headerTitle.textContent = 'پازل تخفیف چرمی';
+          headerSub.textContent = 'مکان‌های تاریخی و تفریحی ایران • تخفیف رندم تا ۱۰٪';
+        } else {
+          headerTitle.textContent = 'تاس تخفیف سه‌بعدی';
+          headerSub.textContent = 'پرتاب طبیعی تاس روی سینی چرم دست‌دوز';
+        }
       }
 
+      tabAssistant.addEventListener('click', () => switchMode('assistant'));
       tabPuzzle.addEventListener('click', () => switchMode('puzzle'));
       tabDice.addEventListener('click', () => switchMode('dice'));
+      switchMode('assistant');
 
       // =====================================================
       // 100-Design Interactive Gallery Sheet
@@ -1350,7 +1600,11 @@
 
       const settingsSheet = document.getElementById('settingsSheet');
       document.getElementById('settingsBtn').addEventListener('click', () => {
-        settingsSheet.classList.add('open');
+        if (currentMode === 'assistant') {
+          assistantUI.openSettings();
+        } else {
+          settingsSheet.classList.add('open');
+        }
       });
       document.getElementById('closeSettingsBtn').addEventListener('click', () => {
         settingsSheet.classList.remove('open');
