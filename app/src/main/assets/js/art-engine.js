@@ -80,7 +80,10 @@
     ctx.fillText(entry.title, S * 0.5, S * 0.5);
   }
 
+  let activeRenderToken = 0;
+
   function renderDesignToCanvas(canvas, designId, onReady) {
+    const token = ++activeRenderToken;
     const entry = CATALOG[Math.max(1, Math.min(CATALOG.length, designId)) - 1];
     const S = canvas.width;
     const ctx = canvas.getContext('2d');
@@ -88,6 +91,7 @@
     drawLoadingPlaceholder(ctx, S, entry);
 
     loadImage(entry.src).then(img => {
+      if (token !== activeRenderToken) return;
       // Cover-fit crisp photograph onto square canvas
       const iw = img.naturalWidth || img.width;
       const ih = img.naturalHeight || img.height;

@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#1A0E09" />
   <title>تاس تخفیف و دستیار چرم طبیعی</title>
-  <link rel="stylesheet" href="./css/assistant.css" />
   <style>
     @font-face {
       font-family: 'Vazirmatn';
@@ -290,8 +289,9 @@
       position: relative;
       z-index: 1;
       width: 100%;
+      max-width: 410px;
+      margin: 0 auto;
       aspect-ratio: 1 / 1;
-      max-height: 410px;
       border-radius: 18px;
       background: radial-gradient(ellipse 80% 72% at 50% 44%, #3D1F12 0%, #29130A 56%, #170A05 100%);
       box-shadow:
@@ -782,6 +782,7 @@
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
+  <link rel="stylesheet" href="./css/assistant.css" />
 </head>
 <body>
   <main id="appShell" class="app-shell assistant-mode">
@@ -1638,6 +1639,27 @@
         puzzleEngine.resize();
         diceEngine.resize();
       });
+
+      // Native Android Back button integration
+      window.handleAndroidBack = function() {
+        if (assistantUI.isSettingsOpen()) {
+          assistantUI.closeSettings();
+          return true;
+        }
+        if (gallerySheet.classList.contains('open')) {
+          gallerySheet.classList.remove('open');
+          return true;
+        }
+        if (settingsSheet.classList.contains('open')) {
+          settingsSheet.classList.remove('open');
+          return true;
+        }
+        if (currentMode !== 'assistant') {
+          switchMode('assistant');
+          return true;
+        }
+        return false;
+      };
     })();
   </script>
 </body>

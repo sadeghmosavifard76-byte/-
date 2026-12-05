@@ -22,6 +22,14 @@
 
   function loadSettings() {
     try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.loadAssistantSettings === 'function') {
+        const nativeRaw = window.AndroidBridge.loadAssistantSettings();
+        if (nativeRaw) {
+          return { ...DEFAULT_SETTINGS, ...JSON.parse(nativeRaw) };
+        }
+      }
+    } catch (_) {}
+    try {
       const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
       if (raw) {
         return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
@@ -31,8 +39,14 @@
   }
 
   function saveSettings(settings) {
+    const serialized = JSON.stringify(settings);
     try {
-      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+      if (window.AndroidBridge && typeof window.AndroidBridge.saveAssistantSettings === 'function') {
+        window.AndroidBridge.saveAssistantSettings(serialized);
+      }
+    } catch (_) {}
+    try {
+      localStorage.setItem(STORAGE_KEY_SETTINGS, serialized);
     } catch (_) {}
   }
 

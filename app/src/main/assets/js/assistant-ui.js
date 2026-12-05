@@ -295,7 +295,7 @@
       }
     }
 
-    // Bind option grids inside Assistant Settings sheet
+    // Bind option grids inside Assistant Settings sheet (auto-save & live status sync)
     function bindOptionGroup(container, key) {
       container.addEventListener('click', e => {
         const btn = e.target.closest('.opt-btn');
@@ -303,6 +303,8 @@
         settings[key] = btn.dataset.val;
         container.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
         btn.classList.add('selected');
+        Engine.saveSettings(settings);
+        updateStatusUI();
       });
     }
 
@@ -311,6 +313,16 @@
     bindOptionGroup(lengthOptions, 'length');
     bindOptionGroup(specialtyOptions, 'specialty');
 
+    [toggleBullets, toggleCareTip, toggleFollowUps].forEach(el => {
+      el.addEventListener('change', () => {
+        settings.bulletFormat = toggleBullets.checked;
+        settings.includeCareTip = toggleCareTip.checked;
+        settings.showFollowUps = toggleFollowUps.checked;
+        Engine.saveSettings(settings);
+        updateStatusUI();
+      });
+    });
+
     function openSettings() {
       syncSettingsSheetUI();
       sheet.classList.add('open');
@@ -318,6 +330,10 @@
 
     function closeSettings() {
       sheet.classList.remove('open');
+    }
+
+    function isSettingsOpen() {
+      return sheet.classList.contains('open');
     }
 
     function commitSettings() {
@@ -374,6 +390,7 @@
     return {
       openSettings,
       closeSettings,
+      isSettingsOpen,
       getSettings: () => ({ ...settings })
     };
   }

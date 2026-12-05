@@ -97,10 +97,17 @@
       const parent = canvas.parentElement;
       if (!parent) return;
       const rect = parent.getBoundingClientRect();
+      if (rect.width < 20 || rect.height < 20) return;
       viewSize = Math.max(180, Math.min(rect.width, rect.height));
       dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       canvas.width = Math.round(viewSize * dpr);
       canvas.height = Math.round(viewSize * dpr);
+    }
+
+    if (typeof ResizeObserver !== 'undefined' && canvas.parentElement) {
+      new ResizeObserver(() => {
+        if (active) resize();
+      }).observe(canvas.parentElement);
     }
 
     function getBoardMetrics() {
@@ -355,9 +362,11 @@
     // Pointer Events (Drag & Drop + Tap-to-Swap)
     function getLocalPos(e) {
       const rect = canvas.getBoundingClientRect();
+      const scaleX = rect.width > 0 ? viewSize / rect.width : 1;
+      const scaleY = rect.height > 0 ? viewSize / rect.height : 1;
       return {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY
       };
     }
 
@@ -728,7 +737,10 @@
       getDesignId() { return designId; },
       setActive(isActive) {
         active = Boolean(isActive);
-        if (active) resize();
+        if (active) {
+          resize();
+          requestAnimationFrame(() => resize());
+        }
       }
     };
   }

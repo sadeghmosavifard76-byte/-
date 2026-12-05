@@ -9,9 +9,15 @@ textarea,
   -webkit-user-select: text;
 }
 
+html,
+body {
+  height: 100%;
+}
+
 .app-shell.assistant-mode {
-  height: 100dvh;
-  max-height: 100dvh;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
   overflow: hidden;
   padding-bottom: calc(12px + var(--safe-bottom));
 }

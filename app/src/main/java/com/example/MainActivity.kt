@@ -1,6 +1,7 @@
 package com.example
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -17,12 +18,14 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +36,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -53,6 +57,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 private const val LOCAL_PREVIEW_URL = "file:///android_asset/index.html"
+private const val PREFS_NAME = "leather_assistant_prefs"
+private const val PREF_KEY_SETTINGS = "assistant_settings_json"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,14 +81,31 @@ private class DicePreviewBridge(
     private val aiRepository: LeatherAiRepository
 ) {
     private val bridgeScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    @Volatile
+    private var disposed = false
 
     fun dispose() {
+        disposed = true
         bridgeScope.cancel()
     }
 
     @JavascriptInterface
+    fun saveAssistantSettings(json: String) {
+        prefs.edit().putString(PREF_KEY_SETTINGS, json).apply()
+    }
+
+    @JavascriptInterface
+    fun loadAssistantSettings(): String {
+        return prefs.getString(PREF_KEY_SETTINGS, "") ?: ""
+    }
+
+    @JavascriptInterface
     fun onDiceBounce(intensity: Double) {
+        if (disposed) return
         hostWebView.post {
+            if (disposed) return@post
             val feedback = if (intensity > 0.55) {
                 HapticFeedbackConstants.KEYBOARD_TAP
             } else {
@@ -94,7 +117,9 @@ private class DicePreviewBridge(
 
     @JavascriptInterface
     fun onDiceLand(value: Int) {
+        if (disposed) return
         hostWebView.post {
+            if (disposed) return@post
             val feedback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 HapticFeedbackConstants.CONFIRM
             } else {
@@ -106,14 +131,18 @@ private class DicePreviewBridge(
 
     @JavascriptInterface
     fun onPuzzleSnap() {
+        if (disposed) return
         hostWebView.post {
+            if (disposed) return@post
             hostWebView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         }
     }
 
     @JavascriptInterface
     fun onPuzzleSolved() {
+        if (disposed) return
         hostWebView.post {
+            if (disposed) return@post
             val feedback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 HapticFeedbackConstants.CONFIRM
             } else {
@@ -127,7 +156,9 @@ private class DicePreviewBridge(
     fun copyToClipboard(code: String) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboard?.setPrimaryClip(ClipData.newPlainText("DiscountCode", code))
+        if (disposed) return
         hostWebView.post {
+            if (disposed) return@post
             hostWebView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         }
     }
@@ -189,9 +220,11 @@ private class DicePreviewBridge(
                 }
             }
 
+            if (disposed) return@launch
             val safeReqId = JSONObject.quote(requestId)
             val safeBody = JSONObject.quote(responseJson.toString())
             hostWebView.post {
+                if (disposed) return@post
                 hostWebView.evaluateJavascript(
                     "window.onOnlineAiResponse && window.onOnlineAiResponse($safeReqId, $safeBody);",
                     null
@@ -204,16 +237,35 @@ private class DicePreviewBridge(
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun LeatherDiceHtmlPreviewScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
     val density = LocalDensity.current
     val systemBarInsets = WindowInsets.systemBars
+    val imeBottomPx = WindowInsets.ime.getBottom(density)
     val topInsetDp = with(density) { systemBarInsets.getTop(density).toDp().value }
-    val bottomInsetDp = with(density) { systemBarInsets.getBottom(density).toDp().value }
+    val bottomInsetDp = if (imeBottomPx > 0) {
+        0f
+    } else {
+        with(density) { systemBarInsets.getBottom(density).toDp().value }
+    }
     val webViewDescription = stringResource(R.string.webview_description)
 
     val aiRepository: LeatherAiRepository = remember { PlaceholderLeatherAiRepository() }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var bridgeRef by remember { mutableStateOf<DicePreviewBridge?>(null) }
     var pageLoaded by remember { mutableStateOf(false) }
+
+    BackHandler {
+        val webView = webViewRef
+        if (webView != null && pageLoaded) {
+            webView.evaluateJavascript("window.handleAndroidBack ? window.handleAndroidBack() : false;") { result ->
+                if (result != "true") {
+                    (context as? Activity)?.finish()
+                }
+            }
+        } else {
+            (context as? Activity)?.finish()
+        }
+    }
 
     LaunchedEffect(pageLoaded, topInsetDp, bottomInsetDp, webViewRef) {
         if (pageLoaded) {
@@ -236,8 +288,8 @@ fun LeatherDiceHtmlPreviewScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxSize()
                 .testTag("leather_dice_webview"),
-            factory = { context ->
-                WebView(context).apply {
+            factory = { ctx ->
+                WebView(ctx).apply {
                     setBackgroundColor(AndroidColor.parseColor("#1A0E09"))
                     overScrollMode = View.OVER_SCROLL_NEVER
                     isVerticalScrollBarEnabled = false
@@ -257,7 +309,7 @@ fun LeatherDiceHtmlPreviewScreen(modifier: Modifier = Modifier) {
                         setSupportZoom(false)
                     }
 
-                    val bridge = DicePreviewBridge(context, this, aiRepository)
+                    val bridge = DicePreviewBridge(ctx, this, aiRepository)
                     bridgeRef = bridge
                     addJavascriptInterface(bridge, "AndroidBridge")
 

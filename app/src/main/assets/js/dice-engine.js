@@ -184,12 +184,18 @@
       const parent = canvas.parentElement;
       if (!parent) return;
       const rect = parent.getBoundingClientRect();
-      if (rect.width < 10) return;
+      if (rect.width < 20 || rect.height < 20) return;
       viewW = rect.width;
       viewH = rect.height;
       dpr = Math.min(window.devicePixelRatio || 1, 2.5);
       canvas.width = Math.round(viewW * dpr);
       canvas.height = Math.round(viewH * dpr);
+    }
+
+    if (typeof ResizeObserver !== 'undefined' && canvas.parentElement) {
+      new ResizeObserver(() => {
+        if (active) resize();
+      }).observe(canvas.parentElement);
     }
 
     function projectPoint(p) {
@@ -664,7 +670,10 @@
       setMaterial(mat) { currentMaterial = MATERIALS[mat] ? mat : 'ivory'; },
       setActive(isActive) {
         active = Boolean(isActive);
-        if (active) resize();
+        if (active) {
+          resize();
+          requestAnimationFrame(() => resize());
+        }
       }
     };
   }
